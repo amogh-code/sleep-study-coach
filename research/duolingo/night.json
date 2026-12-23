@@ -1,0 +1,121 @@
+{
+ "main": {
+  "points": 0.463,
+  "se": 0.239,
+  "z": 1.93,
+  "lo": -0.006,
+  "hi": 0.932,
+  "rows_night": 179192,
+  "rows_day": 98277,
+  "rows_total": 1943742,
+  "learners": 13860,
+  "raw_night": 89.65,
+  "raw_day": 89.27
+ },
+ "seen_1_2": {
+  "points": 1.006,
+  "se": 0.555,
+  "z": 1.81,
+  "lo": -0.081,
+  "hi": 2.093,
+  "rows_night": 27993,
+  "rows_day": 14329,
+  "rows_total": 341540,
+  "learners": 12658,
+  "raw_night": 90.24,
+  "raw_day": 89.15
+ },
+ "seen_3_5": {
+  "points": 0.446,
+  "se": 0.388,
+  "z": 1.15,
+  "lo": -0.315,
+  "hi": 1.208,
+  "rows_night": 49110,
+  "rows_day": 27262,
+  "rows_total": 591709,
+  "learners": 13475,
+  "raw_night": 89.85,
+  "raw_day": 89.15
+ },
+ "seen_6_up": {
+  "points": 0.563,
+  "se": 0.326,
+  "z": 1.73,
+  "lo": -0.076,
+  "hi": 1.202,
+  "rows_night": 102089,
+  "rows_day": 56686,
+  "rows_total": 1010493,
+  "learners": 13366,
+  "raw_night": 89.38,
+  "raw_day": 89.36
+ },
+ "ever_missed": {
+  "points": 0.459,
+  "se": 0.345,
+  "z": 1.33,
+  "lo": -0.217,
+  "hi": 1.135,
+  "rows_night": 97656,
+  "rows_day": 53856,
+  "rows_total": 986339,
+  "learners": 13705,
+  "raw_night": 87.86,
+  "raw_day": 87.75
+ },
+ "never_missed": {
+  "points": 0.591,
+  "se": 0.287,
+  "z": 2.05,
+  "lo": 0.027,
+  "hi": 1.154,
+  "rows_night": 81536,
+  "rows_day": 44421,
+  "rows_total": 957403,
+  "learners": 13745,
+  "raw_night": 91.78,
+  "raw_day": 91.11
+ },
+ "known_clock": {
+  "points": -0.299,
+  "se": 0.67,
+  "z": -0.45,
+  "lo": -1.613,
+  "hi": 1.015,
+  "rows_night": 28191,
+  "rows_day": 14370,
+  "rows_total": 369169,
+  "learners": 6852,
+  "raw_night": 90.05,
+  "raw_day": 89.35
+ },
+ "strict_conf": {
+  "points": 0.384,
+  "se": 0.253,
+  "z": 1.52,
+  "lo": -0.112,
+  "hi": 0.879,
+  "rows_night": 153368,
+  "rows_day": 85603,
+  "rows_total": 1532204,
+  "learners": 9170,
+  "raw_night": 89.6,
+  "raw_day": 89.31
+ },
+ "placebo": {
+  "runs": 8,
+  "mean": -0.079,
+  "sd": 0.35,
+  "values": [
+   -0.45,
+   0.287,
+   0.034,
+   -0.186,
+   0.295,
+   0.21,
+   -0.166,
+   -0.654
+  ]
+ }
+}
