@@ -1,0 +1,236 @@
+/**
+ * The first screen: pull the night across a brain and watch it remember.
+ *
+ * Six real human doodles go into a network of 1600 units. Awake, it cannot
+ * finish any of them - the memories sit on top of each other. Drag the night
+ * across and it sleeps: replaying scraps in deep sleep, running free and
+ * unlearning its own mush in REM. The guesses sharpen under your finger.
+ *
+ * Nothing is precomputed and nothing is faked. Every frame of this runs the
+ * network for real, which is why dragging slowly feels like work.
+ */
+import { DreamNet, SIDE, fromMask, nightSchedule, type Phase } from "../engine/dream.js";
+import { PENS, INK, DIM, fit, grid, pattern, label, bar } from "./paint.js";
+import { loadDoodles, type Doodle } from "./doodles.js";
+import { Spring, reducedMotion } from "./motion.js";
+
+const SHOWN = 6;
+const HIDE_FROM = SIDE / 2;
+
+interface Snapshot {
+  beat: number;
+  score: number;
+  guesses: Float32Array[];
+  phase: Phase;
+}
+
+export class Hero {
+  private net = new DreamNet(17);
+  private doodles: Doodle[] = [];
+  private beats: Array<{ phase: Phase; index: number }> = [];
+  private snapshots: Snapshot[] = [];
+  private done = 0;
+  private handle = new Spring(0, 0.16, 0.74);
+  private dragging = false;
+  private canvas: HTMLCanvasElement;
+  private ctx!: CanvasRenderingContext2D;
+  private width = 0;
+  private height = 0;
+  private trackTop = 0;
+  private onProgress?: (score: number) => void;
+
+  constructor(canvas: HTMLCanvasElement, onProgress?: (score: number) => void) {
+    this.canvas = canvas;
+    this.onProgress = onProgress;
+  }
+
+  async start(): Promise<void> {
+    const all = await loadDoodles();
+    // One of each word, so the six are easy to tell apart.
+    const seen = new Set<string>();
+    for (const d of all) {
+      if (seen.has(d.word)) continue;
+      seen.add(d.word);
+      this.doodles.push(d);
+      if (this.doodles.length === SHOWN) break;
+    }
+    for (const d of this.doodles) this.net.learn(fromMask(d.cells));
+    this.beats = nightSchedule(SHOWN, 6, SHOWN, 26);
+    this.snapshots.push(this.snapshot(0, "awake"));
+    this.resize();
+    window.addEventListener("resize", () => this.resize());
+    this.bind();
+    requestAnimationFrame(() => this.frame());
+  }
+
+  /** Where the pulled handle sits, 0 at dusk and 1 at dawn. */
+  private get target(): number {
+    return this.handle.target;
+  }
+
+  private snapshot(beat: number, phase: Phase): Snapshot {
+    const guesses = this.doodles.map((_, i) => this.net.recall(i).state);
+    let score = 0;
+    for (let i = 0; i < this.doodles.length; i++) score += this.net.recall(i).score;
+    return { beat, score: score / this.doodles.length, guesses, phase };
+  }
+
+  private resize(): void {
+    const rect = this.canvas.parentElement!.getBoundingClientRect();
+    this.width = Math.max(300, rect.width);
+    const tiles = this.width < 560 ? 3 : 6;
+    const tile = Math.min(132, (this.width - (tiles - 1) * 10) / tiles);
+    const rows = Math.ceil(SHOWN / tiles);
+    this.height = rows * (tile + 34) + 96;
+    this.trackTop = this.height - 58;
+    this.ctx = fit(this.canvas, this.width, this.height);
+  }
+
+  private bind(): void {
+    const pos = (e: PointerEvent) => {
+      const r = this.canvas.getBoundingClientRect();
+      return Math.max(0, Math.min(1, (e.clientX - r.left - 26) / Math.max(1, r.width - 52)));
+    };
+    this.canvas.addEventListener("pointerdown", (e) => {
+      this.dragging = true;
+      this.canvas.setPointerCapture(e.pointerId);
+      this.handle.to(pos(e));
+      e.preventDefault();
+    });
+    this.canvas.addEventListener("pointermove", (e) => {
+      if (this.dragging) this.handle.to(pos(e));
+    });
+    const up = () => {
+      this.dragging = false;
+    };
+    this.canvas.addEventListener("pointerup", up);
+    this.canvas.addEventListener("pointercancel", up);
+    // Keyboard, for anyone not using a pointer.
+    this.canvas.tabIndex = 0;
+    this.canvas.setAttribute("role", "slider");
+    this.canvas.setAttribute("aria-label", "How far through the night");
+    this.canvas.addEventListener("keydown", (e) => {
+      const step = e.key === "ArrowRight" ? 0.08 : e.key === "ArrowLeft" ? -0.08 : e.key === "End" ? 1 : 0;
+      if (!step) return;
+      this.handle.to(Math.max(0, Math.min(1, e.key === "End" ? 1 : this.handle.target + step)));
+      e.preventDefault();
+    });
+  }
+
+  /** Run the network forward until it has slept as far as the handle asks. */
+  private advance(): void {
+    const want = Math.round(this.target * this.beats.length);
+    if (this.done >= want) return;
+    const budget = reducedMotion() ? 24 : 4; // beats per frame
+    let run = 0;
+    while (this.done < want && run < budget) {
+      const beat = this.beats[this.done]!;
+      if (beat.phase === "deep") this.net.deepBeat(beat.index);
+      else this.net.remBeat();
+      this.done++;
+      run++;
+    }
+    const last = this.snapshots[this.snapshots.length - 1]!;
+    if (this.done - last.beat >= 6 || this.done === this.beats.length) {
+      this.snapshots.push(this.snapshot(this.done, this.beats[Math.max(0, this.done - 1)]!.phase));
+    }
+  }
+
+  private shownSnapshot(): Snapshot {
+    const want = this.handle.value * this.beats.length;
+    let best = this.snapshots[0]!;
+    for (const s of this.snapshots) if (s.beat <= want + 3) best = s;
+    return best;
+  }
+
+  private frame(): void {
+    this.handle.step();
+    this.advance();
+    this.draw();
+    requestAnimationFrame(() => this.frame());
+  }
+
+  private draw(): void {
+    const ctx = this.ctx;
+    const w = this.width;
+    const h = this.height;
+    grid(ctx, w, h);
+
+    const snap = this.shownSnapshot();
+    this.onProgress?.(snap.score);
+
+    const tiles = w < 560 ? 3 : 6;
+    const gap = 10;
+    const tile = Math.min(132, (w - (tiles - 1) * gap) / tiles);
+    const startX = (w - (tiles * tile + (tiles - 1) * gap)) / 2;
+
+    for (let i = 0; i < SHOWN; i++) {
+      const col = i % tiles;
+      const row = (i / tiles) | 0;
+      const x = startX + col * (tile + gap);
+      const y = 12 + row * (tile + 34);
+      ctx.fillStyle = "rgba(255,255,255,0.025)";
+      ctx.fillRect(x, y, tile, tile);
+      // The half it was given, then the half it had to invent.
+      const target = this.net.stored[i]!;
+      pattern(ctx, target, x, y, tile, "rgba(230,238,245,0.30)");
+      pattern(ctx, snap.guesses[i]!, x, y, tile, INK, target, HIDE_FROM);
+      ctx.strokeStyle = "rgba(128,170,200,0.22)";
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x + tile / 2, y);
+      ctx.lineTo(x + tile / 2, y + tile);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      label(ctx, this.doodles[i]!.word, x, y + tile + 15, DIM, 11);
+    }
+
+    // The night, as a track you pull across.
+    const trackX = 26;
+    const trackW = w - 52;
+    const ty = this.trackTop;
+    ctx.strokeStyle = "rgba(128,170,200,0.3)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(trackX, ty);
+    ctx.lineTo(trackX + trackW, ty);
+    ctx.stroke();
+
+    // Behind the track, the night itself: a bar per beat in its own colour.
+    const per = trackW / this.beats.length;
+    for (let i = 0; i < this.beats.length; i += 1) {
+      const beat = this.beats[i]!;
+      const bx = trackX + i * per;
+      const done = i < this.handle.value * this.beats.length;
+      ctx.fillStyle = done
+        ? beat.phase === "deep"
+          ? PENS.deep
+          : PENS.rem
+        : "rgba(128,170,200,0.14)";
+      const bh = beat.phase === "deep" ? 13 : 8;
+      ctx.fillRect(bx, ty - bh, Math.max(1, per - 0.6), bh);
+    }
+
+    const hx = trackX + this.handle.value * trackW;
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(hx, ty, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#0B1520";
+    ctx.beginPath();
+    ctx.arc(hx, ty, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    label(ctx, "11 pm", trackX, ty + 24, DIM);
+    ctx.textAlign = "right";
+    label(ctx, "7 am", trackX + trackW, ty + 24, DIM);
+    ctx.textAlign = "left";
+
+    // How much of the hidden half it is getting right, as one bar.
+    const pct = Math.round(Math.max(0, snap.score) * 100);
+    ctx.textAlign = "center";
+    label(ctx, `${pct}% of the hidden half`, w / 2, ty + 24, snap.score > 0.6 ? PENS.light : DIM);
+    ctx.textAlign = "left";
+    bar(ctx, trackX, ty + 32, Math.max(2, trackW * Math.max(0, snap.score)), 4, snap.score > 0.6 ? PENS.light : PENS.rem, 2);
+  }
+}

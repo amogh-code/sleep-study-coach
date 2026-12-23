@@ -1,0 +1,328 @@
+/*
+  A sleep laboratory at three in the morning: chart paper, pen colours, and
+  the room dark around it. Nothing here is borrowed from a template; the
+  whole look comes from the polysomnograph the subject is normally drawn on.
+*/
+
+:root {
+  --paper: #0b1520;
+  --panel: #122230;
+  --ink: #e6eef5;
+  --dim: #8498a8;
+  --rule: rgba(128, 170, 200, 0.16);
+  --deep: #3e9bd4;
+  --rem: #c96bd6;
+  --light: #3fa88a;
+  --awake: #c9b955;
+  --spring: cubic-bezier(0.2, 1.4, 0.4, 1);
+  --display: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  /* The grid of the chart paper, carried behind the whole page. */
+  background-image:
+    linear-gradient(rgba(128, 170, 200, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(128, 170, 200, 0.05) 1px, transparent 1px);
+  background-size: 60px 60px, 60px 60px;
+  overflow-x: hidden;
+}
+
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 20px 150px;
+}
+
+/* ---- the first screen -------------------------------------------------- */
+
+.screen {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 0 30px;
+}
+
+.sentence {
+  font-size: clamp(2.6rem, 9vw, 5.4rem);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  margin: 0 0 28px;
+  text-wrap: balance;
+}
+
+.sentence::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 5px;
+  margin-top: 22px;
+  background: var(--deep);
+}
+
+.aside {
+  font-size: 0.95rem;
+  color: var(--dim);
+  margin: 18px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.chip {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 5px 13px;
+  color: var(--dim);
+  transition: color 0.5s ease, border-color 0.5s ease, transform 0.6s var(--spring);
+}
+
+.chip strong { color: var(--ink); font-weight: 700; }
+
+.aside.is-good .chip {
+  color: var(--light);
+  border-color: var(--light);
+  transform: scale(1.06);
+}
+
+.aside.is-good .chip strong { color: var(--light); }
+
+/* ---- rooms ------------------------------------------------------------- */
+
+.room {
+  padding: 70px 0 10px;
+  border-top: 1px solid var(--rule);
+  margin-top: 60px;
+}
+
+.room h2 {
+  font-size: clamp(1.7rem, 4.6vw, 2.7rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  margin: 0 0 26px;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.stage canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.stage canvas:active { cursor: grabbing; }
+
+#hero-canvas:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+
+/* ---- controls ---------------------------------------------------------- */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 0;
+}
+
+button {
+  font-family: var(--display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 9px 15px;
+  cursor: pointer;
+  transition: transform 0.45s var(--spring), background 0.25s ease, border-color 0.25s ease;
+}
+
+button:hover { border-color: var(--ink); }
+button:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.06); }
+button:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+
+.hint {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--dim);
+}
+
+/* ---- readouts ---------------------------------------------------------- */
+
+.readout {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  margin-top: 16px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+}
+
+.readout > div {
+  background: var(--paper);
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+[data-num] {
+  font-family: var(--mono);
+  font-size: clamp(1.1rem, 3.4vw, 1.6rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.4s ease;
+}
+
+.cap {
+  font-size: 0.74rem;
+  color: var(--dim);
+  letter-spacing: 0.01em;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+}
+
+.fact {
+  background: var(--paper);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.num {
+  font-family: var(--mono);
+  font-size: clamp(1.5rem, 5vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ---- slider ------------------------------------------------------------ */
+
+.slider {
+  display: block;
+  margin-top: 22px;
+  font-size: 0.88rem;
+  color: var(--dim);
+}
+
+.slider strong { color: var(--ink); font-family: var(--mono); font-weight: 600; }
+
+.slider input {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 10px;
+  accent-color: var(--deep);
+  height: 26px;
+}
+
+/* ---- now you know ------------------------------------------------------ */
+
+now-you-know {
+  display: block;
+  margin-top: 80px;
+  padding-top: 34px;
+  border-top: 3px solid var(--deep);
+}
+
+now-you-know::before {
+  content: "Now you know:";
+  display: block;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 22px;
+}
+
+now-you-know p {
+  margin: 0 0 18px;
+  max-width: 62ch;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  color: #cbd8e3;
+  padding-left: 16px;
+  border-left: 2px solid var(--rule);
+}
+
+/* ---- folded detail ----------------------------------------------------- */
+
+.folded {
+  margin-top: 54px;
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+}
+
+.folded summary {
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--dim);
+  list-style: none;
+}
+
+.folded summary::-webkit-details-marker { display: none; }
+.folded summary::before { content: "+ "; color: var(--deep); }
+.folded[open] summary::before { content: "\2212 "; }
+
+.folded-body {
+  margin-top: 18px;
+  max-width: 68ch;
+  color: #b7c6d3;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.folded-body h3 {
+  font-size: 0.78rem;
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--deep);
+  margin: 24px 0 6px;
+}
+
+.folded-body ul { padding-left: 18px; margin: 8px 0 0; }
+.folded-body li { margin-bottom: 5px; }
+.folded-body a { color: var(--ink); text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.folded-body a:hover { text-decoration-color: var(--deep); }
+
+/* ---- the bottom-left corner stays empty for the dot --------------------- */
+
+main { padding-bottom: 150px; }
+
+@media (max-width: 560px) {
+  main { padding: 0 14px 160px; }
+  .readout { grid-template-columns: repeat(2, 1fr); }
+  .room { padding-top: 54px; margin-top: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

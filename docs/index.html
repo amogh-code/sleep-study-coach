@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sleep Study Coach</title>
+<meta name="description" content="Pull a night across a small brain and watch it remember. A sleep laboratory you can touch.">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Sleep Study Coach">
+<meta property="og:description" content="Pull a night across a small brain and watch it remember.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230B1520'/><path d='M3 22h5l3-11 3 16 3-13 3 8h9' fill='none' stroke='%233E9BD4' stroke-width='2.4' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main>
+
+  <section class="screen" id="top">
+    <h1 class="sentence">Pull the night<br>across this brain.</h1>
+    <div class="stage">
+      <canvas id="hero-canvas"></canvas>
+    </div>
+    <p class="aside" id="hero-aside">
+      Six drawings. Each one half rubbed out.
+      <span class="chip"><strong id="hero-score">0</strong>% filled back in</span>
+    </p>
+  </section>
+
+  <section class="room" id="room-brain">
+    <h2>What you just did</h2>
+    <div class="facts">
+      <div class="fact">
+        <span class="num">1600</span>
+        <span class="cap">units, all wired to each other</span>
+      </div>
+      <div class="fact">
+        <span class="num" style="color:var(--deep)">deep</span>
+        <span class="cap">replays scraps of what it saw</span>
+      </div>
+      <div class="fact">
+        <span class="num" style="color:var(--rem)">dream</span>
+        <span class="cap">runs on nothing, and eats its own mush</span>
+      </div>
+      <div class="fact">
+        <span class="num">0</span>
+        <span class="cap">models called, here or anywhere</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="room" id="room-night">
+    <h2>Wreck a night.</h2>
+    <div class="stage">
+      <canvas id="night-canvas"></canvas>
+    </div>
+    <div class="controls">
+      <button data-touch id="night-wreck">Late night, early start</button>
+      <button data-touch id="night-reset">Normal night</button>
+      <span class="hint">drag the two tabs &middot; tap the chart to drop a coffee</span>
+    </div>
+    <div class="readout" id="night-readout">
+      <div data-value><span data-num>8h 0m</span><span class="cap">asleep</span></div>
+      <div data-value><span data-num style="color:var(--deep)">0m</span><span class="cap">deep</span></div>
+      <div data-value><span data-num style="color:var(--rem)">0m</span><span class="cap">dreaming</span></div>
+      <div data-value><span data-num>0m</span><span class="cap">to drop off</span></div>
+    </div>
+  </section>
+
+  <section class="room" id="room-exam">
+    <h2>Six hours. Exam Thursday.</h2>
+    <div class="stage">
+      <canvas id="exam-canvas"></canvas>
+    </div>
+    <div class="controls">
+      <button data-touch id="exam-coach">Show me the coach's plan</button>
+      <button data-touch id="exam-take">Use it</button>
+      <button data-touch id="exam-clear">Clear</button>
+      <span class="hint" id="exam-gap"></span>
+    </div>
+    <label class="slider">
+      <span>If a night of sleep is worth&hellip; <strong id="exam-bonus-value">35% stronger</strong></span>
+      <input type="range" id="exam-bonus" min="100" max="200" step="5" value="135">
+    </label>
+  </section>
+
+  <now-you-know>
+    <p>A network that could not finish a single one of its own drawings finishes nearly all of them after a night, with nothing added. The night only takes things away.</p>
+    <p>Deep sleep is spent in the first two hours and dreaming sleep waits until the last two. Go to bed late and you lose deep sleep; wake early and you lose dreams.</p>
+    <p>On 13 million real reviews, a gap with a night in it beat the same gap without one by about half a point. Half a point. The laboratory studies are bigger, and somebody has to be wrong.</p>
+  </now-you-know>
+
+  <details class="folded">
+    <summary>How it works, and what it cannot do</summary>
+    <div class="folded-body">
+      <h3>The brain you pulled the night across</h3>
+      <p>A Hopfield network of 1600 units, holding six real human drawings from Google's Quick, Draw! set. Awake it jams: the memories lie on top of one another. Deep sleep replays a scrap of a real drawing and strengthens what the network completes. Dreaming sleep starts from pure noise and weakens whatever the network falls into, which is mostly the jam. That is Crick and Mitchison's 1983 proposal and the unlearning rule Hopfield, Feinstein and Palmer wrote down the same year, running in your browser. The rule only touches attractors deeper than a floor, so a night that never ends still leaves the drawings standing.</p>
+      <h3>The night</h3>
+      <p>A two-process model: sleep pressure that builds while you are awake and drains while you sleep, and a body clock that runs whatever you do. Stages follow from both. Checked against published figures: deep sleep lands at 19 to 22 per cent of the night and dreaming at 22 to 25 per cent, deep sleep concentrates in the first half and dreaming in the second, 200&nbsp;mg of caffeine at 8&nbsp;pm roughly doubles how long it takes to fall asleep, and the caffeine halves every five hours.</p>
+      <h3>The coach</h3>
+      <p>It runs the memory model forward over every arrangement of your hours and keeps the best. The sleep slider is the honest part: drag it to zero and the coach stops caring about nights, which is how you tell a result from a story.</p>
+      <h3>What this is not</h3>
+      <p>Not a diagnostic tool, not a prediction of your own sleep, not medical advice. It reproduces the group-level shape of a night, not yours. The sleep benefit is a dial set from a meta-analysis, not a measurement of you. The Duolingo figure is an observational estimate with a confidence interval that touches zero.</p>
+      <h3>Sources and data</h3>
+      <ul>
+        <li>Borb&eacute;ly, <em>A two process model of sleep regulation</em>, 1982; Daan, Beersma &amp; Borb&eacute;ly, 1984.</li>
+        <li>Crick &amp; Mitchison, <em>The function of dream sleep</em>, Nature, 1983; Hopfield, Feinstein &amp; Palmer, <em>Unlearning has a stabilizing effect</em>, Nature, 1983.</li>
+        <li>Berres &amp; Erdfelder, <em>The sleep benefit in episodic memory</em>, Psychological Bulletin, 2021 (g&nbsp;=&nbsp;0.44, corrected 0.28).</li>
+        <li>Payne et al., <em>Memory for semantically related and unrelated declarative information</em>, PLOS ONE, 2012.</li>
+        <li>Mazza et al., <em>Relearn faster and retain longer</em>, Psychological Science, 2016.</li>
+        <li>Ohayon et al., <em>Meta-analysis of quantitative sleep parameters</em>, Sleep, 2004.</li>
+        <li>Drawings: <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw!</a> by Google, CC BY 4.0.</li>
+        <li>Reviews: <a href="https://github.com/duolingo/halflife-regression">Duolingo learning traces</a>, 13 million, Settles &amp; Meeder 2016.</li>
+        <li><a href="https://github.com/amogh-code/sleep-study-coach">All the code, and the analysis that produced the half point.</a></li>
+      </ul>
+    </div>
+  </details>
+
+</main>
+
+<script type="module" src="js/app/main.js"></script>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+</body>
+</html>

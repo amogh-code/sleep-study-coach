@@ -1,0 +1,90 @@
+{
+  "title": "Sleep Study Coach",
+  "words": "Sleep schedules",
+  "what": [
+    "A brain made of 1600 units holds six drawings, each with half rubbed out.",
+    "Drag a night across it and watch the missing halves come back.",
+    "Wreck a night: move bedtime, move the alarm, drop coffees on the clock, and see the deep sleep and the dreaming disappear.",
+    "Place six study hours across three days before an exam, then let a coach place the same six and compare the scores."
+  ],
+  "use": [
+    "Drag the slider under the brain from 11pm to 7am. The six drawings fill back in as the night runs.",
+    "In the night room, drag the two tabs for bed and alarm, and tap the chart to drop a coffee.",
+    "On the exam board, tap cells to place study hours. Press Show me the coach's plan to see where it would put them."
+  ],
+  "built": [
+    "A Hopfield network of 1600 units, trained on real human doodles, that replays patterns in deep sleep and prunes spurious blends in dream sleep.",
+    "A two-process sleep simulator: homeostatic pressure plus a circadian wave, with a caffeine model, a sleep-onset hazard, and stage choice minute by minute.",
+    "A memory model with power-law forgetting, where a night of sleep multiplies the stability of anything still soft from recent study.",
+    "A scheduler that forward-simulates every arrangement of study hours and nights, then hill-climbs to a better one.",
+    "No language model, no network calls, no analytics. Everything runs in the page."
+  ],
+  "stack": [
+    { "name": "TypeScript", "why": "The engine is the whole project, so it is typed and tested rather than scripted." },
+    { "name": "Canvas 2D", "why": "Hundreds of cells and minutes redraw every frame; the DOM would not keep up." },
+    { "name": "node:test", "why": "33 checks pin the physiology to published numbers: stage percentages, caffeine half-life, sleep latency, forgetting curves." },
+    { "name": "Python with Polars", "why": "Used off-site to check the memory claims against 13 million real review records." }
+  ],
+  "research": [
+    {
+      "text": "Sleeping between learning and testing roughly doubles what is recalled 12 hours later, and the advantage is still there a week on.",
+      "source": "Mazza, Gerbier, Gustin, Kasikci, Koenig, Toppino and Magnin, Psychological Science",
+      "url": "https://journals.sagepub.com/doi/10.1177/0956797616659930"
+    },
+    {
+      "text": "Across 823 effect sizes from 271 samples, sleep after learning helps declarative memory by about g = 0.44, falling to 0.28 once publication bias is corrected.",
+      "source": "Berres and Erdfelder, Psychological Bulletin",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34444587/"
+    },
+    {
+      "text": "Studying in the evening and testing after a night beat studying in the morning and testing after a day, and the benefit survived a full 24 hours.",
+      "source": "Payne, Tucker, Ellenbogen, Wamsley, Walker, Schacter and Stickgold, PLOS ONE",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0033079"
+    },
+    {
+      "text": "Sleep is modelled as a homeostatic pressure that builds while awake and drains while asleep, crossing a circadian threshold that moves across the day.",
+      "source": "Daan, Beersma and Borbely, American Journal of Physiology",
+      "url": "https://journals.physiology.org/doi/10.1152/ajpregu.1984.246.2.R161"
+    },
+    {
+      "text": "Dream sleep was proposed as reverse learning: the network is driven at random and the patterns it falls into are unlearned, which removes spurious mixtures.",
+      "source": "Crick and Mitchison, Nature",
+      "url": "https://www.nature.com/articles/304111a0"
+    },
+    {
+      "text": "Unlearning in a Hopfield network improves recall of the stored patterns, which is what the dream phase here does.",
+      "source": "Hopfield, Feinstein and Palmer, Nature",
+      "url": "https://www.nature.com/articles/304158a0"
+    },
+    {
+      "text": "Deep sleep falls by about 2 percent per decade from early adulthood, which is why the model's deep sleep depends on age.",
+      "source": "Ohayon, Carskadon, Guilleminault and Vitiello, Sleep",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/15586779/"
+    },
+    {
+      "text": "The drawings in the demo are real human doodles from a public dataset of 50 million sketches.",
+      "source": "Quick, Draw! dataset by Google, CC BY 4.0",
+      "url": "https://github.com/googlecreativelab/quickdraw-dataset"
+    },
+    {
+      "text": "13 million real second-language review records were used to check the shape of forgetting used here.",
+      "source": "Settles and Meeder, half-life regression dataset, Duolingo",
+      "url": "https://github.com/duolingo/halflife-regression"
+    }
+  ],
+  "limits": [
+    "The brain in the first screen is a Hopfield network, not a cortex. It shows why replay and pruning help, not how a human brain does it.",
+    "The sleep simulator reproduces group averages for stage percentages, sleep latency and caffeine, not any one person's night.",
+    "The coach's scores come from a model of forgetting, not from a trial. Treat the gap between you and the coach as an argument, not a prediction.",
+    "The size of the sleep benefit is a slider for a reason: published estimates range from about g = 0.28 to g = 0.44, and the honest answer is that nobody has one number.",
+    "A check against 13 million Duolingo reviews found reviews whose gap contained a night were about 0.5 points better out of 100, with the confidence interval touching zero. That is far weaker than the laboratory studies, and the subgroup with known time zones showed nothing at all.",
+    "Nothing here is medical advice. If you cannot sleep, that is a doctor's question, not a model's."
+  ],
+  "pictures": [
+    "Six half-erased doodles filling back in",
+    "A night drawn as a staircase of sleep stages",
+    "Coffee cups dropped on a clock, and the deep sleep vanishing",
+    "Your six study hours against the coach's six",
+    "A pressure curve rising all day and draining overnight"
+  ]
+}

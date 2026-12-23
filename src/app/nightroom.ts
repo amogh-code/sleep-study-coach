@@ -1,0 +1,295 @@
+/**
+ * The chart recorder.
+ *
+ * Drag the two handles to set when you go to bed and when the alarm goes
+ * off. Tap the strip to put a coffee there. The pen redraws the night: every
+ * minute of it, scored into stages, by the same two-process model a sleep
+ * laboratory would use to predict it.
+ *
+ * The thing worth noticing is what a late night takes. Cut an hour off the
+ * front and you lose deep sleep. Cut an hour off the end and you lose almost
+ * nothing but dreaming sleep - because deep sleep is spent early and REM
+ * waits until the hours just before the alarm.
+ */
+import { simulateNight, typicalSleeper, type NightResult, type Stage } from "../engine/night.js";
+import { clockLabel, hourOfDay } from "../engine/clock.js";
+import { PENS, INK, DIM, fit, grid, label } from "./paint.js";
+import { Spring, reducedMotion } from "./motion.js";
+
+const START = 16; // 4 pm on day zero
+const END = 40; // 4 pm the next day
+const ROWS: Stage[] = ["awake", "rem", "light", "deep"];
+
+export class NightRoom {
+  private canvas: HTMLCanvasElement;
+  private ctx!: CanvasRenderingContext2D;
+  private w = 0;
+  private h = 0;
+  private bed = new Spring(23);
+  private alarm = new Spring(31);
+  private coffees: number[] = [];
+  private result!: NightResult;
+  private dragging: "bed" | "alarm" | null = null;
+  private dirty = true;
+  private readout: HTMLElement | null;
+
+  constructor(canvas: HTMLCanvasElement, readout: HTMLElement | null) {
+    this.canvas = canvas;
+    this.readout = readout;
+  }
+
+  start(): void {
+    this.resize();
+    window.addEventListener("resize", () => {
+      this.resize();
+      this.dirty = true;
+    });
+    this.bind();
+    this.run();
+    requestAnimationFrame(() => this.frame());
+  }
+
+  private resize(): void {
+    const rect = this.canvas.parentElement!.getBoundingClientRect();
+    this.w = Math.max(300, rect.width);
+    this.h = this.w < 560 ? 250 : 300;
+    this.ctx = fit(this.canvas, this.w, this.h);
+  }
+
+  private get plotX(): number {
+    return 34;
+  }
+  private get plotW(): number {
+    return this.w - 48;
+  }
+
+  private xOf(t: number): number {
+    return this.plotX + ((t - START) / (END - START)) * this.plotW;
+  }
+  private tOf(x: number): number {
+    return START + ((x - this.plotX) / this.plotW) * (END - START);
+  }
+
+  private bind(): void {
+    const local = (e: PointerEvent) => {
+      const r = this.canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    this.canvas.addEventListener("pointerdown", (e) => {
+      const { x, y } = local(e);
+      const t = this.tOf(x);
+      const nearBed = Math.abs(x - this.xOf(this.bed.target));
+      const nearAlarm = Math.abs(x - this.xOf(this.alarm.target));
+      if (y > this.h - 54 && Math.min(nearBed, nearAlarm) < 34) {
+        this.dragging = nearBed <= nearAlarm ? "bed" : "alarm";
+        this.canvas.setPointerCapture(e.pointerId);
+      } else if (y < this.h - 54) {
+        // A tap in the body of the chart leaves a coffee there.
+        const at = Math.round(t * 2) / 2;
+        const near = this.coffees.findIndex((c) => Math.abs(c - at) < 0.8);
+        if (near >= 0) this.coffees.splice(near, 1);
+        else if (this.coffees.length < 5) this.coffees.push(at);
+        this.run();
+      }
+      e.preventDefault();
+    });
+    this.canvas.addEventListener("pointermove", (e) => {
+      if (!this.dragging) return;
+      const { x } = local(e);
+      const t = Math.max(START + 2, Math.min(END - 1, this.tOf(x)));
+      if (this.dragging === "bed") this.bed.to(Math.min(t, this.alarm.target - 1));
+      else this.alarm.to(Math.max(t, this.bed.target + 1));
+      this.run();
+    });
+    const up = () => {
+      this.dragging = null;
+    };
+    this.canvas.addEventListener("pointerup", up);
+    this.canvas.addEventListener("pointercancel", up);
+  }
+
+  private run(): void {
+    this.result = simulateNight({
+      sleeper: typicalSleeper,
+      start: START,
+      end: END,
+      pressureAtStart: 0.2,
+      opportunities: [{ toBed: this.bed.target, alarm: this.alarm.target, useAlarm: true }],
+      caffeine: this.coffees.map((at) => ({ at, mg: 95 })),
+      seed: 9,
+    });
+    this.dirty = true;
+    this.updateReadout();
+  }
+
+  private updateReadout(): void {
+    if (!this.readout) return;
+    const r = this.result;
+    const s = r.sleeps[0];
+    const cells = this.readout.querySelectorAll<HTMLElement>("[data-value]");
+    const values = [
+      [`${Math.floor(r.totalSleep)}h ${Math.round((r.totalSleep % 1) * 60)}m`, "asleep"],
+      [`${Math.round(r.deep * 60)}m`, "deep"],
+      [`${Math.round(r.rem * 60)}m`, "dreaming"],
+      [s ? `${Math.round(s.latency)}m` : "-", "to drop off"],
+    ];
+    cells.forEach((cell, i) => {
+      const v = values[i];
+      if (!v) return;
+      const num = cell.querySelector("[data-num]");
+      if (num) num.textContent = v[0]!;
+    });
+  }
+
+  private frame(): void {
+    const moved = !this.bed.settled || !this.alarm.settled;
+    this.bed.step();
+    this.alarm.step();
+    if (this.dirty || moved) {
+      this.draw();
+      this.dirty = false;
+    }
+    requestAnimationFrame(() => this.frame());
+  }
+
+  private draw(): void {
+    const ctx = this.ctx;
+    grid(ctx, this.w, this.h);
+    const top = 26;
+    const rowH = (this.h - 92) / ROWS.length;
+
+    // Stage lanes, each with its own pen.
+    ROWS.forEach((stage, i) => {
+      const y = top + i * rowH;
+      ctx.fillStyle = "rgba(255,255,255,0.016)";
+      ctx.fillRect(this.plotX, y, this.plotW, rowH - 3);
+      label(ctx, stage === "rem" ? "dream" : stage, 4, y + rowH / 2 + 3, PENS[stage], 10);
+    });
+
+    // The pen trace: one step per minute, drawn as a staircase.
+    ctx.lineWidth = 2;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = INK;
+    ctx.beginPath();
+    let first = true;
+    let prevY = 0;
+    for (const m of this.result.minutes) {
+      const x = this.xOf(m.t);
+      const y = top + ROWS.indexOf(m.stage) * rowH + rowH / 2 - 1.5;
+      if (first) {
+        ctx.moveTo(x, y);
+        first = false;
+      } else {
+        if (y !== prevY) ctx.lineTo(x, prevY);
+        ctx.lineTo(x, y);
+      }
+      prevY = y;
+    }
+    ctx.stroke();
+
+    // Colour the time actually spent in each stage, so the shape of the night
+    // reads at a glance.
+    for (const m of this.result.minutes) {
+      if (m.stage === "awake") continue;
+      const x = this.xOf(m.t);
+      const y = top + ROWS.indexOf(m.stage) * rowH;
+      ctx.fillStyle = PENS[m.stage];
+      ctx.globalAlpha = 0.5;
+      ctx.fillRect(x, y, Math.max(1, this.plotW / ((END - START) * 60) + 0.5), rowH - 3);
+      ctx.globalAlpha = 1;
+    }
+
+    // Sleep pressure, drawn over the top as a second pen.
+    ctx.strokeStyle = "rgba(230,238,245,0.3)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    this.result.minutes.forEach((m, i) => {
+      const x = this.xOf(m.t);
+      const y = top + (1 - m.pressure) * (this.h - 92);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Coffees.
+    for (const c of this.coffees) {
+      const x = this.xOf(c);
+      ctx.strokeStyle = PENS.awake;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, this.h - 60);
+      ctx.stroke();
+      ctx.fillStyle = PENS.awake;
+      ctx.beginPath();
+      ctx.arc(x, top - 7, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // The hour strip, and the two handles.
+    const base = this.h - 44;
+    ctx.strokeStyle = "rgba(128,170,200,0.3)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(this.plotX, base);
+    ctx.lineTo(this.plotX + this.plotW, base);
+    ctx.stroke();
+    for (let t = Math.ceil(START); t <= END; t += 2) {
+      const x = this.xOf(t);
+      const h = hourOfDay(t);
+      ctx.beginPath();
+      ctx.moveTo(x, base - 4);
+      ctx.lineTo(x, base);
+      ctx.stroke();
+      if (t % 4 === 0) {
+        ctx.textAlign = "center";
+        label(ctx, h === 0 ? "12a" : h === 12 ? "12p" : h > 12 ? `${h - 12}p` : `${h}a`, x, base + 14, DIM, 10);
+        ctx.textAlign = "left";
+      }
+    }
+    // Night shading, so the dark hours read as dark.
+    const nightFrom = this.xOf(22);
+    const nightTo = this.xOf(30);
+    ctx.fillStyle = "rgba(62,155,212,0.07)";
+    ctx.fillRect(nightFrom, top - 14, nightTo - nightFrom, this.h - 92 + 14);
+
+    this.handle(this.bed.value, "bed", base);
+    this.handle(this.alarm.value, "up", base);
+  }
+
+  private handle(t: number, name: string, base: number): void {
+    const ctx = this.ctx;
+    const x = this.xOf(t);
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.roundRect(x - 26, base + 6, 52, 24, 12);
+    ctx.fill();
+    ctx.fillStyle = "#0B1520";
+    ctx.font = '600 10px ui-monospace, "SFMono-Regular", Menlo, monospace';
+    ctx.textAlign = "center";
+    ctx.fillText(clockLabel(t).replace(" ", ""), x, base + 21);
+    ctx.textAlign = "left";
+    label(ctx, name, x - 26, base + 42, DIM, 10);
+  }
+
+  /** Put the night back to a normal one. */
+  reset(): void {
+    this.bed.set(23);
+    this.alarm.set(31);
+    this.coffees = [];
+    this.run();
+  }
+
+  /** Wreck it: late to bed, early up, coffee at ten. */
+  wreck(): void {
+    if (reducedMotion()) {
+      this.bed.set(26.5);
+      this.alarm.set(30);
+    } else {
+      this.bed.to(26.5);
+      this.alarm.to(30);
+    }
+    this.coffees = [22];
+    this.run();
+  }
+}
