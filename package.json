@@ -1,0 +1,24 @@
+{
+  "name": "sleep-study-coach",
+  "version": "1.0.0",
+  "description": "A place to find out what a night of sleep does to a memory.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && node --test test/*.test.mjs",
+    "check": "tsc --noEmit -p tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amogh-code/sleep-study-coach.git"
+  },
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/amogh-code/sleep-study-coach/issues"
+  },
+  "homepage": "https://github.com/amogh-code/sleep-study-coach#readme",
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "type": "module",
+  "private": true
+}
