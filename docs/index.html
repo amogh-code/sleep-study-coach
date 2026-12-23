@@ -13,15 +13,45 @@
 </head>
 <body>
 
+
+<section class="gate" id="gate" aria-label="What this is">
+  <div class="gate-inner">
+    <p class="gate-kicker">A sleep laboratory you can touch</p>
+    <h1 class="gate-sentence">A night of sleep decides<br>what a brain keeps.</h1>
+
+    <p class="gate-take"><b>What we think</b> Study advice counts the hours you sit at your desk. The sorting happens after you close the book.</p>
+
+    <ol class="gate-pictures">
+      <li><span class="gate-frame"><canvas data-loop></canvas></span><span class="gate-caption">Pull a night across a brain</span></li>
+      <li><span class="gate-frame"><canvas data-loop></canvas></span><span class="gate-caption">Wreck a night, watch it break</span></li>
+      <li><span class="gate-frame"><canvas data-loop></canvas></span><span class="gate-caption">Beat the coach to Thursday</span></li>
+    </ol>
+
+    <p class="gate-foot"><a href="how.html">How it works, and what it cannot tell you</a></p>
+
+    <div class="gate-act">
+    <p class="gate-prize">A study plan for an exam week, and the reason behind every hour in it.</p>
+    <div class="gate-go">
+      <button type="button" class="gate-start" data-start data-touch>Start</button>
+      <button type="button" class="gate-skip" data-skip data-touch>Skip</button>
+      <span class="gate-back" data-returning hidden>welcome back</span>
+    </div>
+    </div>
+  </div>
+</section>
+
 <main>
 
   <section class="screen" id="top">
     <h1 class="sentence">Pull the night<br>across this brain.</h1>
-    <div class="stage">
+    <div class="stage" id="hero-stage">
       <canvas id="hero-canvas"></canvas>
+      <p class="state" id="hero-loading">drawing six real human doodles&hellip;</p>
+      <p class="state is-error" id="hero-error" hidden>The drawings did not load. <button type="button" id="hero-retry" data-touch>Try again</button></p>
     </div>
     <p class="aside" id="hero-aside">
       Six drawings. Each one half rubbed out.
+      <span class="hint"><span class="on-touch">drag the handle across</span><span class="on-mouse">drag the handle, or tab to it and use the arrow keys</span></span>
       <span class="chip"><strong id="hero-score">0</strong>% filled back in</span>
     </p>
   </section>
@@ -56,7 +86,7 @@
     <div class="controls">
       <button data-touch id="night-wreck">Late night, early start</button>
       <button data-touch id="night-reset">Normal night</button>
-      <span class="hint">drag the two tabs &middot; tap the chart to drop a coffee</span>
+      <span class="hint"><span class="on-touch">drag the two tabs &middot; tap the chart to drop a coffee</span><span class="on-mouse">drag the two tabs &middot; click the chart to drop a coffee &middot; arrow keys nudge</span></span>
     </div>
     <div class="readout" id="night-readout">
       <div data-value><span data-num>8h 0m</span><span class="cap">asleep</span></div>
@@ -89,31 +119,7 @@
     <p>On 13 million real reviews, a gap with a night in it beat the same gap without one by about half a point. Half a point. The laboratory studies are bigger, and somebody has to be wrong.</p>
   </now-you-know>
 
-  <details class="folded">
-    <summary>How it works, and what it cannot do</summary>
-    <div class="folded-body">
-      <h3>The brain you pulled the night across</h3>
-      <p>A Hopfield network of 1600 units, holding six real human drawings from Google's Quick, Draw! set. Awake it jams: the memories lie on top of one another. Deep sleep replays a scrap of a real drawing and strengthens what the network completes. Dreaming sleep starts from pure noise and weakens whatever the network falls into, which is mostly the jam. That is Crick and Mitchison's 1983 proposal and the unlearning rule Hopfield, Feinstein and Palmer wrote down the same year, running in your browser. The rule only touches attractors deeper than a floor, so a night that never ends still leaves the drawings standing.</p>
-      <h3>The night</h3>
-      <p>A two-process model: sleep pressure that builds while you are awake and drains while you sleep, and a body clock that runs whatever you do. Stages follow from both. Checked against published figures: deep sleep lands at 19 to 22 per cent of the night and dreaming at 22 to 25 per cent, deep sleep concentrates in the first half and dreaming in the second, 200&nbsp;mg of caffeine at 8&nbsp;pm roughly doubles how long it takes to fall asleep, and the caffeine halves every five hours.</p>
-      <h3>The coach</h3>
-      <p>It runs the memory model forward over every arrangement of your hours and keeps the best. The sleep slider is the honest part: drag it to zero and the coach stops caring about nights, which is how you tell a result from a story.</p>
-      <h3>What this is not</h3>
-      <p>Not a diagnostic tool, not a prediction of your own sleep, not medical advice. It reproduces the group-level shape of a night, not yours. The sleep benefit is a dial set from a meta-analysis, not a measurement of you. The Duolingo figure is an observational estimate with a confidence interval that touches zero, though none of eight placebo runs with shuffled body clocks came near it.</p>
-      <h3>Sources and data</h3>
-      <ul>
-        <li>Borb&eacute;ly, <em>A two process model of sleep regulation</em>, 1982; Daan, Beersma &amp; Borb&eacute;ly, 1984.</li>
-        <li>Crick &amp; Mitchison, <em>The function of dream sleep</em>, Nature, 1983; Hopfield, Feinstein &amp; Palmer, <em>Unlearning has a stabilizing effect</em>, Nature, 1983.</li>
-        <li>Berres &amp; Erdfelder, <em>The sleep benefit in episodic memory</em>, Psychological Bulletin, 2021 (g&nbsp;=&nbsp;0.44, corrected 0.28).</li>
-        <li>Payne et al., <em>Memory for semantically related and unrelated declarative information</em>, PLOS ONE, 2012.</li>
-        <li>Mazza et al., <em>Relearn faster and retain longer</em>, Psychological Science, 2016.</li>
-        <li>Ohayon et al., <em>Meta-analysis of quantitative sleep parameters</em>, Sleep, 2004.</li>
-        <li>Drawings: <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw!</a> by Google, CC BY 4.0.</li>
-        <li>Reviews: <a href="https://github.com/duolingo/halflife-regression">Duolingo learning traces</a>, 13 million, Settles &amp; Meeder 2016.</li>
-        <li><a href="https://github.com/amogh-code/sleep-study-coach">All the code, and the analysis that produced the half point.</a></li>
-      </ul>
-    </div>
-  </details>
+  <p class="read-on"><a href="how.html">How it works, and what it cannot tell you</a></p>
 
 </main>
 

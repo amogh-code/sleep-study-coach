@@ -317,3 +317,364 @@ main { padding-bottom: 150px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* ---- the way in -------------------------------------------------------- */
+/*
+  The first thing anybody sees. Two layouts, not one scaled: on a laptop it is
+  a wide spread read with the eye and started with the keyboard; on a phone it
+  is a column you swipe, with the button parked under your thumb. The bottom
+  left 230x60 stays empty on both, for the dot.
+*/
+
+body.gated { overflow: hidden; }
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: var(--paper);
+  background-image:
+    linear-gradient(rgba(128, 170, 200, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(128, 170, 200, 0.05) 1px, transparent 1px);
+  background-size: 60px 60px, 60px 60px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 1;
+  transition: opacity 0.5s ease, transform 0.5s var(--spring);
+}
+
+.gate.is-gone {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.gate-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 40px 20px 110px;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+}
+
+.gate-kicker {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: var(--dim);
+  margin: 0;
+}
+
+.gate-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 26px;
+  height: 3px;
+  background: var(--deep);
+  vertical-align: middle;
+  margin-right: 10px;
+}
+
+.gate-sentence {
+  font-size: clamp(2.3rem, 6.4vw, 4.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.gate-take {
+  margin: 0;
+  max-width: 54ch;
+  font-size: clamp(0.98rem, 2.4vw, 1.12rem);
+  line-height: 1.5;
+  color: #cbd8e3;
+  padding-left: 16px;
+  border-left: 2px solid var(--deep);
+}
+
+.gate-take b {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--deep);
+  margin-bottom: 5px;
+}
+
+.gate-pictures {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 4px 0 0;
+  padding: 0;
+  counter-reset: picture;
+}
+
+.gate-pictures li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  counter-increment: picture;
+}
+
+.gate-frame {
+  display: block;
+  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.012);
+  line-height: 0;
+}
+
+.gate-frame canvas { display: block; width: 100%; }
+
+.gate-caption {
+  font-size: 0.88rem;
+  line-height: 1.3;
+  color: #b7c6d3;
+}
+
+.gate-caption::before {
+  content: counter(picture);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--deep);
+  margin-right: 8px;
+}
+
+.gate-prize {
+  margin: 0;
+  font-size: clamp(1rem, 2.6vw, 1.2rem);
+  line-height: 1.4;
+  max-width: 44ch;
+  font-weight: 600;
+}
+
+.gate-prize::before {
+  content: "you leave with";
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  margin-bottom: 6px;
+}
+
+.gate-act {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.gate-foot { order: 9; }
+
+.gate-go {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.gate-start {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  padding: 15px 44px;
+  color: var(--paper);
+  background: var(--deep);
+  border: 1px solid var(--deep);
+}
+
+.gate-start:hover { background: #55aee3; border-color: #55aee3; }
+
+.gate-skip {
+  border-color: transparent;
+  color: var(--dim);
+  padding: 15px 6px;
+}
+
+.gate-skip:hover { color: var(--ink); border-color: transparent; }
+
+.gate-back {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--light);
+}
+
+.gate-foot {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+
+.gate-foot a, .read-on a {
+  color: var(--dim);
+  text-decoration-color: var(--rule);
+  text-underline-offset: 4px;
+}
+
+.gate-foot a:hover, .read-on a:hover { color: var(--ink); text-decoration-color: var(--deep); }
+
+.read-on {
+  margin: 54px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+
+/* A laptop has a keyboard, so say so. */
+@media (hover: hover) and (pointer: fine) {
+  .gate-go::after {
+    content: "or press Enter";
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--dim);
+  }
+}
+
+/* A phone is a column you swipe, with the button under your thumb. */
+@media (max-width: 700px), (pointer: coarse) and (max-width: 900px) {
+  .gate-inner {
+    display: block;
+    padding: 26px 0 0;
+  }
+
+  .gate-kicker, .gate-sentence, .gate-take, .gate-prize, .gate-foot {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .gate-take { margin-left: 16px; padding-left: 14px; padding-right: 16px; }
+  .gate-kicker { margin-bottom: 14px; }
+  .gate-sentence { margin-bottom: 18px; font-size: clamp(2rem, 8.6vw, 3rem); }
+  .gate-take { margin-bottom: 22px; }
+
+  .gate-pictures {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 16px 4px;
+    margin-bottom: 24px;
+    scrollbar-width: none;
+  }
+
+  .gate-pictures::-webkit-scrollbar { display: none; }
+
+  .gate-pictures li {
+    flex: 0 0 74vw;
+    max-width: 320px;
+    scroll-snap-align: center;
+  }
+
+  .gate-foot { margin-bottom: 20px; }
+
+  .gate-act {
+    position: sticky;
+    bottom: 0;
+    display: block;
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    box-shadow: 0 -22px 20px -14px var(--paper);
+  }
+
+  .gate-prize {
+    font-size: 0.96rem;
+    line-height: 1.35;
+    padding: 14px 16px 0;
+    margin: 0;
+  }
+
+  .gate-prize::before { margin-bottom: 3px; }
+
+  .gate-go {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px;
+    /* 78px of air below, so the dot in the corner is never covered. */
+    padding: 12px 16px 78px;
+  }
+
+  .gate-start {
+    width: 100%;
+    min-height: 56px;
+    font-size: 1.15rem;
+    border-radius: 3px;
+  }
+
+  .gate-skip { min-height: 56px; padding: 0 14px; }
+
+  .gate-back {
+    grid-column: 1 / -1;
+    text-align: center;
+    margin-top: -4px;
+  }
+}
+
+/* ---- loading, and when it does not load -------------------------------- */
+
+.state {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--dim);
+  background: var(--paper);
+  text-align: center;
+  padding: 0 18px;
+}
+
+.state[hidden] { display: none; }
+
+.state::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--deep);
+  animation: beat 1.1s ease-in-out infinite;
+}
+
+.state.is-error { color: #e2b6b6; }
+.state.is-error::before { background: #c96b6b; animation: none; }
+
+@keyframes beat {
+  0%, 100% { opacity: 0.25; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+/* ---- a phone and a laptop are not the same machine ---------------------- */
+
+.on-touch { display: none; }
+.on-mouse { display: inline; }
+
+@media (pointer: coarse) {
+  .on-touch { display: inline; }
+  .on-mouse { display: none; }
+
+  /* Thumbs, not cursors. */
+  .controls { gap: 8px; }
+  .controls button { min-height: 48px; padding: 0 16px; flex: 1 1 auto; }
+  .controls .hint { flex: 1 0 100%; }
+  button:hover { border-color: var(--rule); }
+  .gate-start:hover { background: var(--deep); border-color: var(--deep); }
+}
+
+@media (pointer: coarse) and (max-width: 560px) {
+  .controls button { flex: 1 1 46%; }
+}

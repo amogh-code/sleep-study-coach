@@ -23,6 +23,7 @@ export class Hero {
     done = 0;
     handle = new Spring(0, 0.16, 0.74);
     dragging = false;
+    dirty = true;
     canvas;
     ctx;
     width = 0;
@@ -74,6 +75,7 @@ export class Hero {
         this.height = rows * (tile + 34) + 96;
         this.trackTop = this.height - 58;
         this.ctx = fit(this.canvas, this.width, this.height);
+        this.dirty = true;
     }
     bind() {
         const pos = (e) => {
@@ -137,9 +139,20 @@ export class Hero {
         return best;
     }
     frame() {
+        // Nothing is drawn behind the first screen, and nothing is drawn when
+        // nothing has moved. A still page should cost a still page's worth.
+        if (document.body.classList.contains("gated")) {
+            requestAnimationFrame(() => this.frame());
+            return;
+        }
+        const moving = !this.handle.settled || this.dragging;
         this.handle.step();
+        const before = this.done;
         this.advance();
-        this.draw();
+        if (moving || this.done !== before || this.dirty) {
+            this.draw();
+            this.dirty = false;
+        }
         requestAnimationFrame(() => this.frame());
     }
     draw() {

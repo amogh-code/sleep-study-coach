@@ -6,6 +6,7 @@ export declare class Hero {
     private done;
     private handle;
     private dragging;
+    private dirty;
     private canvas;
     private ctx;
     private width;
