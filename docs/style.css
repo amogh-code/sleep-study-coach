@@ -252,15 +252,6 @@ now-you-know {
   border-top: 3px solid var(--deep);
 }
 
-now-you-know::before {
-  content: "Now you know:";
-  display: block;
-  font-size: clamp(1.5rem, 4vw, 2.2rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  margin-bottom: 22px;
-}
-
 now-you-know p {
   margin: 0 0 18px;
   max-width: 62ch;
