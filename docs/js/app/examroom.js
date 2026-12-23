@@ -31,6 +31,8 @@ export class ExamRoom {
     coachSpring = new Spring(0);
     dirty = true;
     sleepBonus = 1.35;
+    /** Where the keyboard is standing on the board, or null for nowhere. */
+    cursor = null;
     onChange;
     constructor(canvas, onChange) {
         this.canvas = canvas;
@@ -63,6 +65,7 @@ export class ExamRoom {
             this.dirty = true;
         });
         this.canvas.addEventListener("pointerdown", (e) => this.tap(e));
+        this.bindKeys();
         this.score();
         requestAnimationFrame(() => this.frame());
     }
@@ -98,11 +101,59 @@ export class ExamRoom {
             return null;
         return at;
     }
-    tap(e) {
-        const r = this.canvas.getBoundingClientRect();
-        const at = this.cellOf(e.clientX - r.left, e.clientY - r.top);
-        if (at === null)
-            return;
+    /** On a laptop the board is walked with the arrows and filled with Enter. */
+    bindKeys() {
+        this.canvas.tabIndex = 0;
+        this.canvas.setAttribute("role", "application");
+        this.canvas.setAttribute("aria-label", "Three days and an exam. Arrow keys walk the board, Enter puts an hour of study where you are standing.");
+        this.canvas.addEventListener("focus", () => {
+            if (!this.cursor)
+                this.cursor = { day: 0, row: 2 };
+            this.dirty = true;
+        });
+        this.canvas.addEventListener("blur", () => {
+            this.cursor = null;
+            this.dirty = true;
+        });
+        this.canvas.addEventListener("keydown", (e) => {
+            if (!this.cursor)
+                this.cursor = { day: 0, row: 2 };
+            const c = this.cursor;
+            let handled = true;
+            switch (e.key) {
+                case "ArrowLeft":
+                    c.day = Math.max(0, c.day - 1);
+                    break;
+                case "ArrowRight":
+                    c.day = Math.min(DAYS - 1, c.day + 1);
+                    break;
+                case "ArrowUp":
+                    c.row = Math.max(0, c.row - 1);
+                    break;
+                case "ArrowDown":
+                    c.row = Math.min(this.rows - 1, c.row + 1);
+                    break;
+                case "Enter":
+                case " ": {
+                    const at = c.day * DAY + FIRST_HOUR + c.row;
+                    if (at + 1 <= this.brief().exam)
+                        this.toggle(at);
+                    break;
+                }
+                case "Backspace":
+                case "Delete":
+                    this.clear();
+                    break;
+                default: handled = false;
+            }
+            if (handled) {
+                this.dirty = true;
+                e.preventDefault();
+            }
+        });
+    }
+    /** Put an hour here, or take it away again. */
+    toggle(at) {
         const i = this.blocks.findIndex((b) => b.at === at);
         if (i >= 0)
             this.blocks.splice(i, 1);
@@ -110,6 +161,17 @@ export class ExamRoom {
             this.blocks.push({ at, length: 1 });
         this.blocks.sort((a, b) => a.at - b.at);
         this.score();
+    }
+    /** How many of the six hours are on the board. */
+    get placed() {
+        return this.blocks.length;
+    }
+    tap(e) {
+        const r = this.canvas.getBoundingClientRect();
+        const at = this.cellOf(e.clientX - r.left, e.clientY - r.top);
+        if (at === null)
+            return;
+        this.toggle(at);
         e.preventDefault();
     }
     score() {
@@ -128,6 +190,18 @@ export class ExamRoom {
         this.showCoach = true;
         this.coach = makePlan(this.brief());
         this.score();
+    }
+    /** The same button puts the coach's plan away again. */
+    toggleCoach() {
+        if (this.showCoach) {
+            this.showCoach = false;
+            this.dirty = true;
+            this.score();
+        }
+        else {
+            this.revealCoach();
+        }
+        return this.showCoach;
     }
     /** Put the coach's plan on the board as yours, so it can be edited. */
     takeCoachPlan() {
@@ -206,6 +280,20 @@ export class ExamRoom {
         for (const b of this.blocks) {
             const { x, y } = place(b.at);
             bar(ctx, x + 4, y + 1, this.colW - 8, this.rowH - 2, PENS.light, 3);
+        }
+        // An empty board says what to do with it, rather than sitting there blank.
+        if (this.blocks.length === 0) {
+            ctx.textAlign = "center";
+            label(ctx, "six hours to spend \u2014 put one anywhere", this.gridX + this.gridW / 2, top + this.rows * this.rowH * 0.5, DIM, 11);
+            ctx.textAlign = "left";
+        }
+        // Where the keyboard is standing.
+        if (this.cursor) {
+            const x = this.gridX + this.cursor.day * this.colW;
+            const y = top + this.cursor.row * this.rowH;
+            ctx.strokeStyle = INK;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(Math.round(x) + 1.5, Math.round(y) + 0.5, this.colW - 3, this.rowH - 1);
         }
         // The exam itself, standing in the gutter past the last day.
         const examRow = hourOfDay(this.brief().exam) - FIRST_HOUR;

@@ -8,6 +8,8 @@ export declare class NightRoom {
     private coffees;
     private result;
     private dragging;
+    /** Which tab the keyboard is holding. */
+    private picked;
     private dirty;
     private readout;
     constructor(canvas: HTMLCanvasElement, readout: HTMLElement | null);

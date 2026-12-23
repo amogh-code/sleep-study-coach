@@ -131,7 +131,7 @@ main {
 
 .stage canvas:active { cursor: grabbing; }
 
-#hero-canvas:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+.stage canvas:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
 
 /* ---- controls ---------------------------------------------------------- */
 
@@ -158,6 +158,8 @@ button {
 }
 
 button:hover { border-color: var(--ink); }
+button:disabled { opacity: 0.38; cursor: default; }
+button:disabled:hover { border-color: var(--rule); }
 button:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.06); }
 button:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
 
@@ -665,6 +667,12 @@ body.gated { overflow: hidden; }
 
 @media (pointer: coarse) {
   .on-touch { display: inline; }
+
+  /* A link is a target too. */
+  .gate-foot a, .read-on a, .back {
+    display: inline-block;
+    padding: 16px 0;
+  }
   .on-mouse { display: none; }
 
   /* Thumbs, not cursors. */

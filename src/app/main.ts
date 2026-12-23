@@ -63,7 +63,9 @@ function startExam(): void {
   const canvas = $("exam-canvas") as HTMLCanvasElement | null;
   if (!canvas) return;
   const gap = $("exam-gap");
+  const clear = $("exam-clear") as HTMLButtonElement | null;
   const exam = new ExamRoom(canvas, (yours, coach) => {
+    if (clear) clear.disabled = exam.placed === 0;
     if (!gap) return;
     if (!coach) {
       gap.textContent = "";
@@ -73,9 +75,17 @@ function startExam(): void {
     gap.textContent = diff > 0 ? `the coach is ${diff} points ahead` : diff < 0 ? `you are ${-diff} points ahead` : "dead level";
   });
   exam.start();
-  press($("exam-coach"), () => exam.revealCoach());
-  press($("exam-take"), () => exam.takeCoachPlan());
-  press($("exam-clear"), () => exam.clear());
+  const coachButton = $("exam-coach");
+  press(coachButton, () => {
+    const shown = exam.toggleCoach();
+    if (coachButton) coachButton.textContent = shown ? "Hide the coach's plan" : "Show me the coach's plan";
+  });
+  press($("exam-take"), () => {
+    exam.takeCoachPlan();
+    if (coachButton) coachButton.textContent = "Hide the coach's plan";
+  });
+  press(clear, () => exam.clear());
+  if (clear) clear.disabled = true;
   const bonus = $("exam-bonus") as HTMLInputElement | null;
   const bonusOut = $("exam-bonus-value");
   bonus?.addEventListener("input", () => {

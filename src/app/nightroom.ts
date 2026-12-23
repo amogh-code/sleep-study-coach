@@ -30,6 +30,8 @@ export class NightRoom {
   private coffees: number[] = [];
   private result!: NightResult;
   private dragging: "bed" | "alarm" | null = null;
+  /** Which tab the keyboard is holding. */
+  private picked: "bed" | "alarm" = "bed";
   private dirty = true;
   private readout: HTMLElement | null;
 
@@ -106,6 +108,51 @@ export class NightRoom {
     };
     this.canvas.addEventListener("pointerup", up);
     this.canvas.addEventListener("pointercancel", up);
+
+    // A laptop has a keyboard. Tab to the chart and the arrows move the tabs:
+    // left and right move whichever one is picked, up and down swap which.
+    this.canvas.tabIndex = 0;
+    this.canvas.setAttribute("role", "application");
+    this.canvas.setAttribute("aria-label", "A night you can move. Arrow keys move bedtime and the alarm; C drops a coffee.");
+    this.canvas.addEventListener("focus", () => { this.dirty = true; });
+    this.canvas.addEventListener("blur", () => { this.dirty = true; });
+    this.canvas.addEventListener("keydown", (e) => {
+      const quarter = 0.25;
+      let handled = true;
+      switch (e.key) {
+        case "ArrowUp":
+        case "ArrowDown":
+          this.picked = this.picked === "bed" ? "alarm" : "bed";
+          break;
+        case "ArrowLeft":
+        case "ArrowRight": {
+          const by = e.key === "ArrowLeft" ? -quarter : quarter;
+          if (this.picked === "bed") {
+            this.bed.to(Math.max(START + 2, Math.min(this.alarm.target - 1, this.bed.target + by)));
+          } else {
+            this.alarm.to(Math.max(this.bed.target + 1, Math.min(END - 1, this.alarm.target + by)));
+          }
+          this.run();
+          break;
+        }
+        case "c":
+        case "C": {
+          // A coffee at eight in the evening, the one that costs you the most.
+          const at = 20;
+          const near = this.coffees.findIndex((c) => Math.abs(c - at) < 0.8);
+          if (near >= 0) this.coffees.splice(near, 1);
+          else if (this.coffees.length < 5) this.coffees.push(at);
+          this.run();
+          break;
+        }
+        default:
+          handled = false;
+      }
+      if (handled) {
+        this.dirty = true;
+        e.preventDefault();
+      }
+    });
   }
 
   private run(): void {
@@ -253,13 +300,22 @@ export class NightRoom {
     ctx.fillStyle = "rgba(62,155,212,0.07)";
     ctx.fillRect(nightFrom, top - 14, nightTo - nightFrom, this.h - 92 + 14);
 
-    this.handle(this.bed.value, "bed", base);
-    this.handle(this.alarm.value, "up", base);
+    const keyed = document.activeElement === this.canvas;
+    this.handle(this.bed.value, "bed", base, keyed && this.picked === "bed");
+    this.handle(this.alarm.value, "up", base, keyed && this.picked === "alarm");
   }
 
-  private handle(t: number, name: string, base: number): void {
+  private handle(t: number, name: string, base: number, held = false): void {
     const ctx = this.ctx;
     const x = this.xOf(t);
+    if (held) {
+      // The keyboard is holding this one, so it says so.
+      ctx.strokeStyle = PENS.deep;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x - 30, base + 2, 60, 32, 15);
+      ctx.stroke();
+    }
     ctx.fillStyle = INK;
     ctx.beginPath();
     ctx.roundRect(x - 26, base + 6, 52, 24, 12);
