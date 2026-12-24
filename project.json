@@ -1,6 +1,9 @@
 {
   "title": "Sleep Study Coach",
   "words": "Sleep schedules",
+  "line": "See what a night’s sleep does to what you just learned.",
+  "section": "learn",
+  "wow": 2,
   "what": [
     "A brain made of 1600 units holds six drawings, each with half rubbed out.",
     "Drag a night across it and watch the missing halves come back.",
