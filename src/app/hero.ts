@@ -6,13 +6,16 @@
  * across and it sleeps: replaying scraps in deep sleep, running free and
  * unlearning its own mush in REM. The guesses sharpen under your finger.
  *
- * Nothing is precomputed and nothing is faked. Every frame of this runs the
- * network for real, which is why dragging slowly feels like work.
+ * Nothing is faked: the network really sleeps. It sleeps in a worker, from
+ * the moment the page opens, so the page itself never stutters; the handle
+ * plays back whatever has been computed, which after a few seconds is the
+ * whole night.
  */
-import { DreamNet, SIDE, fromMask, nightSchedule, type Phase } from "../engine/dream.js";
+import { SIDE, fromMask, nightSchedule, type Pattern, type Phase } from "../engine/dream.js";
+import { runNight, type NightRun } from "./nightrun.js";
 import { PENS, INK, DIM, fit, grid, pattern, label, bar } from "./paint.js";
 import { loadDoodles, type Doodle } from "./doodles.js";
-import { Spring, reducedMotion } from "./motion.js";
+import { Spring } from "./motion.js";
 
 const SHOWN = 6;
 const HIDE_FROM = SIDE / 2;
@@ -25,11 +28,13 @@ interface Snapshot {
 }
 
 export class Hero {
-  private net = new DreamNet(17);
   private doodles: Doodle[] = [];
+  /** The shape of the night: the same list the worker is sleeping through. */
   private beats: Array<{ phase: Phase; index: number }> = [];
+  private truth: Pattern[] = [];
   private snapshots: Snapshot[] = [];
-  private done = 0;
+  /** Kept so the night can be stopped if the room is ever taken down. */
+  private run: NightRun | null = null;
   private handle = new Spring(0, 0.16, 0.74);
   private dragging = false;
   private dirty = true;
@@ -55,23 +60,22 @@ export class Hero {
       this.doodles.push(d);
       if (this.doodles.length === SHOWN) break;
     }
-    for (const d of this.doodles) this.net.learn(fromMask(d.cells));
     this.beats = nightSchedule(SHOWN, 6, SHOWN, 26);
-    this.snapshots.push(this.snapshot(0, "awake"));
+    this.truth = this.doodles.map((d) => fromMask(d.cells));
+    this.run = runNight({
+      cells: this.doodles.map((d) => d.cells),
+      seed: 17,
+      every: 8,
+      onSnapshot: (s) => {
+        this.snapshots.push({ beat: s.beat, score: s.score, guesses: s.guesses, phase: s.phase });
+        if (s.done) this.canvas.dataset.night = "ready";
+        this.dirty = true;
+      },
+    });
     this.resize();
     window.addEventListener("resize", () => this.resize());
     this.bind();
     requestAnimationFrame(() => this.frame());
-  }
-
-  private snapshot(beat: number, phase: Phase): Snapshot {
-    // One settle per drawing, not two: reading a drawing back is the most
-    // expensive thing on this page.
-    const read = this.doodles.map((_, i) => this.net.recall(i));
-    const guesses = read.map((r) => r.state);
-    let score = 0;
-    for (const r of read) score += r.score;
-    return { beat, score: score / this.doodles.length, guesses, phase };
   }
 
   private resize(): void {
@@ -117,36 +121,13 @@ export class Hero {
     });
   }
 
-  /**
-   * Sleep the network forward, one beat a frame.
-   *
-   * A single beat of this network costs about as long as a whole frame, so
-   * running four of them to keep up with a fast drag dropped the page to 25
-   * frames a second. Instead the night runs on quietly from the moment the
-   * page opens, a beat at a time, and the handle plays back whatever has been
-   * computed. By the time anyone has read the sentence above it, the whole
-   * night is ready and dragging is instant.
-   */
-  private advance(): void {
-    const want = this.beats.length;
-    if (this.done >= want) return;
-    const budget = reducedMotion() ? 24 : 1; // beats per frame
-    let run = 0;
-    while (this.done < want && run < budget) {
-      const beat = this.beats[this.done]!;
-      if (beat.phase === "deep") this.net.deepBeat(beat.index);
-      else this.net.remBeat();
-      this.done++;
-      run++;
-    }
-    const last = this.snapshots[this.snapshots.length - 1]!;
-    if (this.done - last.beat >= 8 || this.done === this.beats.length) {
-      this.snapshots.push(this.snapshot(this.done, this.beats[Math.max(0, this.done - 1)]!.phase));
-      if (this.done === this.beats.length) this.canvas.dataset.night = "ready";
-    }
+  /** Stop the night, for anyone taking this room off the page. */
+  stop(): void {
+    this.run?.stop();
   }
 
-  private shownSnapshot(): Snapshot {
+  private shownSnapshot(): Snapshot | null {
+    if (this.snapshots.length === 0) return null;
     const want = this.handle.value * this.beats.length;
     let best = this.snapshots[0]!;
     for (const s of this.snapshots) if (s.beat <= want + 3) best = s;
@@ -159,7 +140,6 @@ export class Hero {
     const moving = !this.handle.settled || this.dragging;
     this.handle.step();
     const before = this.shownSnapshot();
-    this.advance();
     if (moving || this.shownSnapshot() !== before || this.dirty) {
       this.draw();
       this.dirty = false;
@@ -174,6 +154,11 @@ export class Hero {
     grid(ctx, w, h);
 
     const snap = this.shownSnapshot();
+    if (!snap) {
+      // The first picture has not arrived yet: show the frame, not a blank.
+      label(ctx, "waking the network…", 14, 24, DIM);
+      return;
+    }
     this.onProgress?.(snap.score);
 
     const tiles = w < 560 ? 3 : 6;
@@ -189,7 +174,7 @@ export class Hero {
       ctx.fillStyle = "rgba(255,255,255,0.025)";
       ctx.fillRect(x, y, tile, tile);
       // The half it was given, then the half it had to invent.
-      const target = this.net.stored[i]!;
+      const target = this.truth[i]!;
       pattern(ctx, target, x, y, tile, "rgba(230,238,245,0.30)");
       pattern(ctx, snap.guesses[i]!, x, y, tile, INK, target, HIDE_FROM);
       ctx.strokeStyle = "rgba(128,170,200,0.22)";

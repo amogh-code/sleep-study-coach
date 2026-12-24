@@ -6,10 +6,10 @@
  * then the night actually runs, here, in front of you. Nothing is scripted:
  * the number at the end is whatever the network manages.
  */
-import { DreamNet, SIDE, fromMask, nightSchedule, type Pattern } from "../engine/dream.js";
+import { SIDE, fromMask, type Pattern } from "../engine/dream.js";
 import { loadDoodles, type Doodle } from "./doodles.js";
+import { runNight, type NightRun } from "./nightrun.js";
 import { PENS, INK, DIM, fit, grid, pattern, label } from "./paint.js";
-import { reducedMotion } from "./motion.js";
 
 const SHOWN = 6;
 const HIDE_FROM = SIDE / 2;
@@ -19,16 +19,15 @@ export class Guess {
   private ctx!: CanvasRenderingContext2D;
   private w = 0;
   private h = 0;
-  private net = new DreamNet(17);
   private doodles: Doodle[] = [];
   private truth: Pattern[] = [];
   private guesses: Pattern[] = [];
-  private scores: number[] = [];
-  private beats: Array<{ phase: "awake" | "deep" | "rem"; index: number }> = [];
+  private beats = 1;
   private done = 0;
   private score = 0;
   private running = false;
   private finished = false;
+  private going: NightRun | null = null;
   private onScore: (score: number) => void;
 
   constructor(canvas: HTMLCanvasElement, onScore: (score: number) => void) {
@@ -45,15 +44,16 @@ export class Guess {
       this.doodles.push(d);
       if (this.doodles.length === SHOWN) break;
     }
-    for (const d of this.doodles) {
-      const p = fromMask(d.cells);
-      this.truth.push(p);
-      this.net.learn(p);
-    }
-    this.beats = nightSchedule(SHOWN, 6, SHOWN, 26);
-    this.guesses = this.doodles.map((_, i) => this.net.recall(i).state);
-    this.scores = this.doodles.map((_, i) => this.net.recall(i).score);
-    this.read(-1, this.doodles.length);
+    for (const d of this.doodles) this.truth.push(fromMask(d.cells));
+    // Before the night runs, the drawings are shown as they were handed over:
+    // the left half, and nothing at all in the half that was rubbed out.
+    this.guesses = this.truth.map((p) => {
+      const half = p.slice();
+      for (let i = 0; i < half.length; i++) {
+        if (i % SIDE >= HIDE_FROM) half[i] = -1;
+      }
+      return half;
+    });
     this.resize();
     window.addEventListener("resize", () => {
       this.resize();
@@ -62,63 +62,35 @@ export class Guess {
     this.draw();
   }
 
-  /**
-   * Ask the network what it thinks some of the drawings look like now.
-   * Reading one back means settling the whole network, so only a couple are
-   * read per update; the rest keep their last picture until their turn.
-   */
-  private read(from: number, count: number): number {
-    const n = this.doodles.length;
-    const start = from < 0 ? 0 : from;
-    for (let k = 0; k < count && k < n; k++) {
-      const i = (start + k) % n;
-      const r = this.net.recall(i);
-      this.guesses[i] = r.state;
-      this.scores[i] = r.score;
-    }
-    let total = 0;
-    for (const v of this.scores) total += v;
-    this.score = total / Math.max(1, n);
-    this.onScore(this.score);
-    return (start + count) % n;
-  }
-
-  /** Let the night run, beat by beat, drawing as it goes. */
-  run(): void {
+  /** Let the night run. The work happens off this thread; we just draw. */
+  go(): void {
     if (this.running || this.finished) return;
     this.running = true;
-    // Reading all six drawings back means six full settles, so it happens
-    // every few beats, not every frame. Without this the page drops to 8 fps.
-    // One beat of this network costs about a frame, so the night runs a beat
-    // at a time and the six drawings are read back in pairs, round robin.
-    const budget = reducedMotion() ? 40 : 1;
-    const readEvery = 3;
-    let sinceRead = 0;
-    let next = 0;
-    const step = (): void => {
-      let n = 0;
-      while (this.done < this.beats.length && n < budget) {
-        const beat = this.beats[this.done]!;
-        if (beat.phase === "deep") this.net.deepBeat(beat.index);
-        else this.net.remBeat();
-        this.done++;
-        n++;
-        sinceRead++;
-      }
-      if (sinceRead >= readEvery || this.done >= this.beats.length) {
-        sinceRead = 0;
-        const whole = this.done >= this.beats.length;
-        next = this.read(whole ? -1 : next, whole ? this.doodles.length : 2);
+    this.going = runNight({
+      cells: this.doodles.map((d) => d.cells),
+      seed: 17,
+      every: 6,
+      onSnapshot: (s) => {
+        this.beats = s.beats;
+        this.done = s.beat;
+        this.guesses = s.guesses;
+        this.score = s.score;
+        this.onScore(s.score);
         this.draw();
-      }
-      if (this.done < this.beats.length) {
-        requestAnimationFrame(step);
-      } else {
+        if (s.done) {
+          this.running = false;
+          this.finished = true;
+        }
+      },
+      onError: () => {
         this.running = false;
-        this.finished = true;
-      }
-    };
-    requestAnimationFrame(step);
+      },
+    });
+  }
+
+  /** Stop the night early, if the page goes away before it ends. */
+  stop(): void {
+    this.going?.stop();
   }
 
   get answer(): number {
@@ -174,7 +146,7 @@ export class Guess {
     ctx.moveTo(left, barY);
     ctx.lineTo(this.w - left, barY);
     ctx.stroke();
-    const run = this.done / Math.max(1, this.beats.length);
+    const run = this.done / Math.max(1, this.beats);
     ctx.strokeStyle = this.finished ? PENS.light : PENS.deep;
     ctx.beginPath();
     ctx.moveTo(left, barY);

@@ -29,7 +29,7 @@ async function main() {
         button.disabled = true;
         button.textContent = "the night is running";
         input.disabled = true;
-        guess.run();
+        guess.go();
         const watch = window.setInterval(() => {
             if (!guess.over)
                 return;

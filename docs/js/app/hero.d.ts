@@ -1,9 +1,11 @@
 export declare class Hero {
-    private net;
     private doodles;
+    /** The shape of the night: the same list the worker is sleeping through. */
     private beats;
+    private truth;
     private snapshots;
-    private done;
+    /** Kept so the night can be stopped if the room is ever taken down. */
+    private run;
     private handle;
     private dragging;
     private dirty;
@@ -15,20 +17,10 @@ export declare class Hero {
     private onProgress?;
     constructor(canvas: HTMLCanvasElement, onProgress?: (score: number) => void);
     start(): Promise<void>;
-    private snapshot;
     private resize;
     private bind;
-    /**
-     * Sleep the network forward, one beat a frame.
-     *
-     * A single beat of this network costs about as long as a whole frame, so
-     * running four of them to keep up with a fast drag dropped the page to 25
-     * frames a second. Instead the night runs on quietly from the moment the
-     * page opens, a beat at a time, and the handle plays back whatever has been
-     * computed. By the time anyone has read the sentence above it, the whole
-     * night is ready and dragging is instant.
-     */
-    private advance;
+    /** Stop the night, for anyone taking this room off the page. */
+    stop(): void;
     private shownSnapshot;
     private frame;
     private draw;
