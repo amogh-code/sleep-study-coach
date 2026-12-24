@@ -44,6 +44,20 @@ test("the coach beats both an all-nighter and an even spread", () => {
   }
 });
 
+test("the all-nighter actually costs the night before the exam", () => {
+  // The last bedtime in the list is the night AFTER the exam, so moving that
+  // one costs nothing. The night that has to shrink is the last one that ends
+  // before the exam.
+  const b = brief();
+  const base = baselines(b);
+  const all = base["All-nighter"];
+  const spread = base["Evenly spread"];
+  const lastNight = all.sleepPerNight.at(-1);
+  assert.ok(lastNight < 5, `slept ${lastNight?.toFixed(1)} h before the exam`);
+  assert.ok(lastNight < spread.sleepPerNight.at(-1), "the all-nighter must sleep less than the even spread");
+  assert.ok(all.alertnessAtExam < spread.alertnessAtExam, "and sit the exam less awake");
+});
+
 test("the coach never schedules work in the small hours", () => {
   const plan = makePlan(brief());
   for (const block of plan.blocks) {

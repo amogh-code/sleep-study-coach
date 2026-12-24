@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What you do &mdash; Sleep Study Coach</title>
+<meta name="description" content="Three rooms, six hours of study and one exam on Thursday. What you do in Sleep Study Coach, and what you leave with.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230B1520'/><path d='M3 22h5l3-11 3 16 3-13 3 8h9' fill='none' stroke='%233E9BD4' stroke-width='2.4' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-product">
+
+<nav class="rail" aria-label="Pages">
+  <a class="rail-go" href="play.html">Start</a>
+  <ol class="rail-stages">
+    <li data-stage="awake"><a href="index.html"><span>What this is</span></a></li>
+    <li data-stage="light" aria-current="page"><a href="product.html"><span>What you do</span></a></li>
+    <li data-stage="rem"><a href="about.html"><span>Why it exists</span></a></li>
+    <li data-stage="deep"><a href="made.html"><span>How it's made</span></a></li>
+  </ol>
+</nav>
+
+<main>
+
+  <section class="head">
+    <p class="kicker">What you do</p>
+    <h1 class="big">Three rooms. Six hours.<br>One exam on Thursday.</h1>
+    <p class="lede">You have six hours of study and three days. The rooms let you find out, by hand, why the order matters more than the total.</p>
+  </section>
+
+  <section class="band">
+    <h2>Same six hours. Three ways to spend them.</h2>
+    <p class="lede">These three bars are not a picture. They are the simulator, running in this page, right now.</p>
+    <div class="guess-dial">
+      <canvas id="compare-canvas" aria-label="Three study plans scored out of a hundred"></canvas>
+    </div>
+    <div class="guess-controls">
+      <button type="button" class="pill" id="compare-deal" data-touch>Deal a different week</button>
+      <p class="guess-answer">These are the model's own numbers, not a measurement of real students. Everything it assumes is on <a href="made.html">How it's made</a>.</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>What you actually touch.</h2>
+    <ol class="doors as-steps">
+      <li>
+        <a href="play.html#top">
+          <picture>
+            <source media="(max-width: 700px)" srcset="shots/room-brain-phone.webp" type="image/webp">
+            <img src="shots/room-brain-laptop.webp" alt="Six half-rubbed-out drawings above a night bar, with the hidden halves drawn back in" loading="lazy" width="920" height="265">
+          </picture>
+          <span class="door-line"><b>Pull a night across a brain</b> Six real drawings, half of each one gone. Drag the night and watch the halves come back.</span>
+        </a>
+      </li>
+      <li>
+        <a href="play.html#room-night">
+          <picture>
+            <source media="(max-width: 700px)" srcset="shots/room-night-phone.webp" type="image/webp">
+            <img src="shots/room-night-laptop.webp" alt="A hypnogram of one night with bed and alarm tabs on it" loading="lazy" width="920" height="600">
+          </picture>
+          <span class="door-line"><b>Wreck a night on purpose</b> Move the bedtime, pull the alarm in, drop coffee at eight. Watch deep sleep go first.</span>
+        </a>
+      </li>
+      <li>
+        <a href="play.html#room-exam">
+          <picture>
+            <source media="(max-width: 700px)" srcset="shots/room-exam-phone.webp" type="image/webp">
+            <img src="shots/room-exam-laptop.webp" alt="A three-day board with study hours on it and the coach's plan laid over them" loading="lazy" width="920" height="588">
+          </picture>
+          <span class="door-line"><b>Beat the coach to Thursday</b> Put six hours on the board. Then let the coach try, and see the gap.</span>
+        </a>
+      </li>
+    </ol>
+  </section>
+
+  <section class="band">
+    <h2>What you leave with.</h2>
+    <ul class="leave">
+      <li><b>A plan for an exam week</b> and a reason for every hour in it.</li>
+      <li><b>A feel for why order beats total</b> &mdash; the same six hours, scored differently.</li>
+      <li><b>One honest number</b>: how big the sleep effect looked in thirteen million real reviews.</li>
+      <li><b>A dial you can turn to zero</b>, to see what the advice is worth if sleep does nothing at all.</li>
+    </ul>
+    <div class="go">
+      <a class="start" href="play.html">Open the laboratory</a>
+      <span class="go-note">three rooms, one page, nothing to install</span>
+    </div>
+  </section>
+
+</main>
+
+<now-you-know>
+  <p>Six hours of study can be worth very different marks depending only on where the nights fall between them.</p>
+  <p>Deep sleep is spent in the first half of the night, so a late bedtime and an early alarm cost you different things.</p>
+  <p>Every number on this page comes out of a model you can turn off.</p>
+</now-you-know>
+
+<script type="module" src="js/app/product.js"></script>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+</body>
+</html>

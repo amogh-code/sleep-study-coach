@@ -28,6 +28,8 @@ export class NightRoom {
   private bed = new Spring(23);
   private alarm = new Spring(31);
   private coffees: number[] = [];
+  /** A line the pen writes when a tap could not do anything, and when. */
+  private note = "";
   private result!: NightResult;
   private dragging: "bed" | "alarm" | null = null;
   /** Which tab the keyboard is holding. */
@@ -72,6 +74,28 @@ export class NightRoom {
     return START + ((x - this.plotX) / this.plotW) * (END - START);
   }
 
+  /**
+   * Put a coffee down, or say why it would not matter. Caffeine in this model
+   * works on falling asleep, so a cup drunk after lights out would change
+   * nothing: rather than let the tap do nothing, the chart says so.
+   */
+  private drop(at: number): void {
+    if (at >= this.bed.target - 0.25) {
+      this.note = "after lights out, a coffee changes nothing here";
+      this.dirty = true;
+      window.setTimeout(() => {
+        this.note = "";
+        this.dirty = true;
+      }, 2600);
+      return;
+    }
+    const near = this.coffees.findIndex((c) => Math.abs(c - at) < 0.8);
+    if (near >= 0) this.coffees.splice(near, 1);
+    else if (this.coffees.length < 5) this.coffees.push(at);
+    this.note = "";
+    this.run();
+  }
+
   private bind(): void {
     const local = (e: PointerEvent) => {
       const r = this.canvas.getBoundingClientRect();
@@ -87,11 +111,7 @@ export class NightRoom {
         this.canvas.setPointerCapture(e.pointerId);
       } else if (y < this.h - 54) {
         // A tap in the body of the chart leaves a coffee there.
-        const at = Math.round(t * 2) / 2;
-        const near = this.coffees.findIndex((c) => Math.abs(c - at) < 0.8);
-        if (near >= 0) this.coffees.splice(near, 1);
-        else if (this.coffees.length < 5) this.coffees.push(at);
-        this.run();
+        this.drop(Math.round(t * 2) / 2);
       }
       e.preventDefault();
     });
@@ -138,11 +158,7 @@ export class NightRoom {
         case "c":
         case "C": {
           // A coffee at eight in the evening, the one that costs you the most.
-          const at = 20;
-          const near = this.coffees.findIndex((c) => Math.abs(c - at) < 0.8);
-          if (near >= 0) this.coffees.splice(near, 1);
-          else if (this.coffees.length < 5) this.coffees.push(at);
-          this.run();
+          this.drop(20);
           break;
         }
         default:
@@ -257,6 +273,11 @@ export class NightRoom {
       else ctx.lineTo(x, y);
     });
     ctx.stroke();
+
+    if (this.note) {
+      ctx.textAlign = "left";
+      label(ctx, this.note, this.plotX, 14, PENS.awake, 11);
+    }
 
     // Coffees.
     for (const c of this.coffees) {

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The laboratory &mdash; Sleep Study Coach</title>
+<meta name="description" content="Pull a night across a small brain and watch it remember. A sleep laboratory you can touch.">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Sleep Study Coach">
+<meta property="og:description" content="Pull a night across a small brain and watch it remember.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230B1520'/><path d='M3 22h5l3-11 3 16 3-13 3 8h9' fill='none' stroke='%233E9BD4' stroke-width='2.4' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-play">
+<nav class="rail" aria-label="Pages">
+  <a class="rail-go" href="play.html">Start</a>
+  <ol class="rail-stages">
+    <li data-stage="awake"><a href="index.html"><span>What this is</span></a></li>
+    <li data-stage="light"><a href="product.html"><span>What you do</span></a></li>
+    <li data-stage="rem"><a href="about.html"><span>Why it exists</span></a></li>
+    <li data-stage="deep"><a href="made.html"><span>How it's made</span></a></li>
+  </ol>
+</nav>
+
+
+<main>
+
+  <section class="screen" id="top">
+    <h1 class="sentence">Pull the night<br>across this brain.</h1>
+    <div class="stage" id="hero-stage">
+      <canvas id="hero-canvas"></canvas>
+      <p class="state" id="hero-loading">drawing six real human doodles&hellip;</p>
+      <p class="state is-error" id="hero-error" hidden>The drawings did not load. <button type="button" id="hero-retry" data-touch>Try again</button></p>
+    </div>
+    <p class="aside" id="hero-aside">
+      Six drawings. Each one half rubbed out.
+      <span class="hint"><span class="on-touch">drag the handle across</span><span class="on-mouse">drag the handle, or tab to it and use the arrow keys</span></span>
+      <span class="chip"><strong id="hero-score">0</strong>% filled back in</span>
+    </p>
+  </section>
+
+  <section class="room" id="room-brain">
+    <h2>What you just did</h2>
+    <div class="facts">
+      <div class="fact">
+        <span class="num">1600</span>
+        <span class="cap">units, all wired to each other</span>
+      </div>
+      <div class="fact">
+        <span class="num" style="color:var(--deep)">deep</span>
+        <span class="cap">replays scraps of what it saw</span>
+      </div>
+      <div class="fact">
+        <span class="num" style="color:var(--rem)">dream</span>
+        <span class="cap">runs on nothing, and eats its own mush</span>
+      </div>
+      <div class="fact">
+        <span class="num">0</span>
+        <span class="cap">models called, here or anywhere</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="room" id="room-night">
+    <h2>Wreck a night.</h2>
+    <div class="stage">
+      <canvas id="night-canvas"></canvas>
+    </div>
+    <div class="controls">
+      <button data-touch id="night-wreck">Late night, early start</button>
+      <button data-touch id="night-reset">Normal night</button>
+      <span class="hint"><span class="on-touch">drag the two tabs &middot; tap the evening to leave a coffee</span><span class="on-mouse">drag the two tabs &middot; click the evening to leave a coffee &middot; arrow keys nudge</span></span>
+    </div>
+    <div class="readout" id="night-readout">
+      <div data-value><span data-num>8h 0m</span><span class="cap">asleep</span></div>
+      <div data-value><span data-num style="color:var(--deep)">0m</span><span class="cap">deep</span></div>
+      <div data-value><span data-num style="color:var(--rem)">0m</span><span class="cap">dreaming</span></div>
+      <div data-value><span data-num>0m</span><span class="cap">to drop off</span></div>
+    </div>
+  </section>
+
+  <section class="room" id="room-exam">
+    <h2>Six hours. Exam Thursday.</h2>
+    <div class="stage">
+      <canvas id="exam-canvas"></canvas>
+    </div>
+    <div class="controls">
+      <button data-touch id="exam-coach">Show me the coach's plan</button>
+      <button data-touch id="exam-take">Use it</button>
+      <button data-touch id="exam-clear">Clear</button>
+      <span class="hint" id="exam-gap"></span>
+      <span class="hint"><span class="on-touch">tap the board to put an hour down</span><span class="on-mouse">click the board, or tab to it and walk it with the arrows</span></span>
+    </div>
+    <label class="slider">
+      <span>If a night of sleep is worth&hellip; <strong id="exam-bonus-value">35% stronger</strong></span>
+      <input type="range" id="exam-bonus" min="100" max="200" step="5" value="135">
+    </label>
+  </section>
+
+  <now-you-know>
+    <p>A network that could not finish a single one of its own drawings finishes nearly all of them after a night, with nothing added. The night only takes things away.</p>
+    <p>Deep sleep is spent in the first two hours and dreaming sleep waits until the last two. Go to bed late and you lose deep sleep; wake early and you lose dreams.</p>
+    <p>On 13 million real reviews, a gap with a night in it beat the same gap without one by about half a point. Half a point. The laboratory studies are bigger, and somebody has to be wrong.</p>
+  </now-you-know>
+
+  <p class="read-on"><a href="made.html">How this was made, and what it cannot tell you</a></p>
+
+</main>
+
+<script type="module" src="js/app/main.js"></script>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+</body>
+</html>

@@ -55,15 +55,14 @@ export class Hero {
         this.bind();
         requestAnimationFrame(() => this.frame());
     }
-    /** Where the pulled handle sits, 0 at dusk and 1 at dawn. */
-    get target() {
-        return this.handle.target;
-    }
     snapshot(beat, phase) {
-        const guesses = this.doodles.map((_, i) => this.net.recall(i).state);
+        // One settle per drawing, not two: reading a drawing back is the most
+        // expensive thing on this page.
+        const read = this.doodles.map((_, i) => this.net.recall(i));
+        const guesses = read.map((r) => r.state);
         let score = 0;
-        for (let i = 0; i < this.doodles.length; i++)
-            score += this.net.recall(i).score;
+        for (const r of read)
+            score += r.score;
         return { beat, score: score / this.doodles.length, guesses, phase };
     }
     resize() {
@@ -109,12 +108,21 @@ export class Hero {
             e.preventDefault();
         });
     }
-    /** Run the network forward until it has slept as far as the handle asks. */
+    /**
+     * Sleep the network forward, one beat a frame.
+     *
+     * A single beat of this network costs about as long as a whole frame, so
+     * running four of them to keep up with a fast drag dropped the page to 25
+     * frames a second. Instead the night runs on quietly from the moment the
+     * page opens, a beat at a time, and the handle plays back whatever has been
+     * computed. By the time anyone has read the sentence above it, the whole
+     * night is ready and dragging is instant.
+     */
     advance() {
-        const want = Math.round(this.target * this.beats.length);
+        const want = this.beats.length;
         if (this.done >= want)
             return;
-        const budget = reducedMotion() ? 24 : 4; // beats per frame
+        const budget = reducedMotion() ? 24 : 1; // beats per frame
         let run = 0;
         while (this.done < want && run < budget) {
             const beat = this.beats[this.done];
@@ -126,8 +134,10 @@ export class Hero {
             run++;
         }
         const last = this.snapshots[this.snapshots.length - 1];
-        if (this.done - last.beat >= 6 || this.done === this.beats.length) {
+        if (this.done - last.beat >= 8 || this.done === this.beats.length) {
             this.snapshots.push(this.snapshot(this.done, this.beats[Math.max(0, this.done - 1)].phase));
+            if (this.done === this.beats.length)
+                this.canvas.dataset.night = "ready";
         }
     }
     shownSnapshot() {
@@ -139,17 +149,13 @@ export class Hero {
         return best;
     }
     frame() {
-        // Nothing is drawn behind the first screen, and nothing is drawn when
-        // nothing has moved. A still page should cost a still page's worth.
-        if (document.body.classList.contains("gated")) {
-            requestAnimationFrame(() => this.frame());
-            return;
-        }
+        // Nothing is drawn when nothing has moved: a still page should cost a
+        // still page's worth.
         const moving = !this.handle.settled || this.dragging;
         this.handle.step();
-        const before = this.done;
+        const before = this.shownSnapshot();
         this.advance();
-        if (moving || this.done !== before || this.dirty) {
+        if (moving || this.shownSnapshot() !== before || this.dirty) {
             this.draw();
             this.dirty = false;
         }

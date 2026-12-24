@@ -2,7 +2,6 @@
 import { Hero } from "./hero.js";
 import { NightRoom } from "./nightroom.js";
 import { ExamRoom } from "./examroom.js";
-import { Gate } from "./gate.js";
 
 function $(id: string): HTMLElement | null {
   return document.getElementById(id);
@@ -96,21 +95,10 @@ function startExam(): void {
 }
 
 function main(): void {
-  // The rooms load behind the first screen, so Start never waits on a fetch.
-  const rooms = startHero().then(() => {
+  void startHero().then(() => {
     startNight();
     startExam();
   });
-
-  const gate = $("gate");
-  if (!gate) {
-    void rooms;
-    return;
-  }
-
-  new Gate(gate, () => {
-    document.getElementById("top")?.scrollIntoView({ block: "start" });
-  }).start();
 }
 
 main();

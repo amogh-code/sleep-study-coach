@@ -1,34 +1,12 @@
 /**
- * The way in.
+ * The three moving pictures, one for each room of the tool.
  *
- * Before anything else happens, a stranger gets one screen: what this is,
- * what we think everyone else leaves out, three moving pictures of the three
- * things they will do, and what they walk away with. One button.
- *
- * The three pictures are drawn here rather than loaded, so the screen is
- * whole on the first frame even on a slow phone. Each one is a loop of the
- * room it stands for, in the same pens as the room itself.
+ * They are drawn here rather than loaded, so a page is whole on its first
+ * frame even on a slow phone, and they use the same pens as the rooms they
+ * stand for. Any page can hang them on a canvas with LoopStrip.
  */
 import { PENS, INK, fit, grid } from "./paint.js";
 import { reducedMotion } from "./motion.js";
-const SEEN_KEY = "sleep-study-coach.seen";
-/** Has this browser been here before? Storage can be off; that is fine. */
-function seenBefore() {
-    try {
-        return window.localStorage.getItem(SEEN_KEY) === "yes";
-    }
-    catch {
-        return false;
-    }
-}
-function remember() {
-    try {
-        window.localStorage.setItem(SEEN_KEY, "yes");
-    }
-    catch {
-        /* private window, or storage full. Nothing here needs it. */
-    }
-}
 /* ---- the three pictures ------------------------------------------------ */
 /** A drawing with its lower half missing, filled back in as the night passes. */
 const brainLoop = (ctx, w, h, t) => {
@@ -200,57 +178,51 @@ const examLoop = (ctx, w, h, t) => {
     ctx.fillStyle = PENS.rem;
     ctx.fillRect(ex - 14, top + height * 0.34 - 1, 14, 3);
 };
-const PICTURES = [
+export const PICTURES = [
     { caption: "Pull a night across a brain", paint: brainLoop, period: 3.4 },
     { caption: "Wreck a night, watch it break", paint: nightLoop, period: 6 },
     { caption: "Beat the coach to Thursday", paint: examLoop, period: 5 },
 ];
-/* ---- the screen -------------------------------------------------------- */
-export class Gate {
-    root;
+/**
+ * Runs the pictures on every canvas marked with data-loop inside a root.
+ * Still pictures when the reader asked for less motion.
+ */
+export class LoopStrip {
     canvases = [];
     contexts = [];
     raf = 0;
     started = 0;
-    closed = false;
-    onOpen;
-    constructor(root, onOpen) {
+    stopped = false;
+    root;
+    tall;
+    constructor(root, tall = 150) {
         this.root = root;
-        this.onOpen = onOpen;
+        this.tall = tall;
     }
     start() {
         this.canvases = Array.from(this.root.querySelectorAll("[data-loop]"));
-        this.contexts = [];
-        const back = this.root.querySelector("[data-returning]");
-        if (back)
-            back.hidden = !seenBefore();
-        this.root.querySelector("[data-start]")?.addEventListener("click", () => this.open());
-        this.root.querySelector("[data-skip]")?.addEventListener("click", () => this.open());
-        window.addEventListener("keydown", (e) => {
-            if (this.closed)
-                return;
-            if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                this.open();
-            }
-        });
-        document.body.classList.add("gated");
+        if (!this.canvases.length)
+            return;
         this.resize();
         window.addEventListener("resize", () => this.resize());
         this.started = performance.now();
         this.frame();
     }
+    stop() {
+        this.stopped = true;
+        cancelAnimationFrame(this.raf);
+    }
     resize() {
         this.contexts = this.canvases.map((c) => {
             const rect = c.parentElement.getBoundingClientRect();
             const w = Math.max(120, Math.round(rect.width));
-            const tall = window.innerWidth < 700 ? 120 : 150;
+            const tall = window.innerWidth < 700 ? Math.min(120, this.tall) : this.tall;
             const h = Math.round(Math.min(tall, Math.max(92, w * 0.66)));
             return fit(c, w, h);
         });
     }
     frame = () => {
-        if (this.closed)
+        if (this.stopped)
             return;
         const still = reducedMotion();
         const elapsed = (performance.now() - this.started) / 1000;
@@ -259,30 +231,15 @@ export class Gate {
             const canvas = this.canvases[i];
             const w = Number(canvas.style.width.replace("px", ""));
             const h = Number(canvas.style.height.replace("px", ""));
-            const picture = PICTURES[i % PICTURES.length];
+            const which = Number(canvas.dataset.loop) || (i % PICTURES.length) + 1;
+            const picture = PICTURES[(which - 1) % PICTURES.length];
             const t = still ? 0.62 : (elapsed % picture.period) / picture.period;
             ctx.clearRect(0, 0, w, h);
             grid(ctx, w, h, 14);
             picture.paint(ctx, w, h, t);
         }
         if (still)
-            return; // one frame is the whole picture
+            return;
         this.raf = requestAnimationFrame(this.frame);
     };
-    /** Let them in. */
-    open() {
-        if (this.closed)
-            return;
-        this.closed = true;
-        cancelAnimationFrame(this.raf);
-        remember();
-        this.root.classList.add("is-gone");
-        document.body.classList.remove("gated");
-        window.setTimeout(() => {
-            this.root.hidden = true;
-        }, 520);
-        this.onOpen();
-    }
 }
-/** The captions, so the page and the pictures cannot drift apart. */
-export const GATE_CAPTIONS = PICTURES.map((p) => p.caption);

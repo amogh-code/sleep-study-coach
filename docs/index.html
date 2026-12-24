@@ -4,72 +4,74 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sleep Study Coach</title>
-<meta name="description" content="Pull a night across a small brain and watch it remember. A sleep laboratory you can touch.">
+<meta name="description" content="A night of sleep decides what a brain keeps. Pull a night across a small brain and watch the missing halves come back.">
 <meta name="color-scheme" content="dark">
 <meta property="og:title" content="Sleep Study Coach">
-<meta property="og:description" content="Pull a night across a small brain and watch it remember.">
+<meta property="og:description" content="A night of sleep decides what a brain keeps.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230B1520'/><path d='M3 22h5l3-11 3 16 3-13 3 8h9' fill='none' stroke='%233E9BD4' stroke-width='2.4' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="page-home">
 
-
-<section class="gate" id="gate" aria-label="What this is">
-  <div class="gate-inner">
-    <p class="gate-kicker">A sleep laboratory you can touch</p>
-    <h1 class="gate-sentence">A night of sleep decides<br>what a brain keeps.</h1>
-
-    <p class="gate-take"><b>What we think</b> Study advice counts the hours you sit at your desk. The sorting happens after you close the book.</p>
-
-    <ol class="gate-pictures">
-      <li><span class="gate-frame"><canvas data-loop></canvas></span><span class="gate-caption">Pull a night across a brain</span></li>
-      <li><span class="gate-frame"><canvas data-loop></canvas></span><span class="gate-caption">Wreck a night, watch it break</span></li>
-      <li><span class="gate-frame"><canvas data-loop></canvas></span><span class="gate-caption">Beat the coach to Thursday</span></li>
-    </ol>
-
-    <p class="gate-foot"><a href="how.html">How it works, and what it cannot tell you</a></p>
-
-    <div class="gate-act">
-    <p class="gate-prize">A study plan for an exam week, and the reason behind every hour in it.</p>
-    <div class="gate-go">
-      <button type="button" class="gate-start" data-start data-touch>Start</button>
-      <button type="button" class="gate-skip" data-skip data-touch>Skip</button>
-      <span class="gate-back" data-returning hidden>welcome back</span>
-    </div>
-    </div>
-  </div>
-</section>
+<nav class="rail" aria-label="Pages">
+  <a class="rail-go" href="play.html">Start</a>
+  <ol class="rail-stages">
+    <li data-stage="awake" aria-current="page"><a href="index.html"><span>What this is</span></a></li>
+    <li data-stage="light"><a href="product.html"><span>What you do</span></a></li>
+    <li data-stage="rem"><a href="about.html"><span>Why it exists</span></a></li>
+    <li data-stage="deep"><a href="made.html"><span>How it's made</span></a></li>
+  </ol>
+</nav>
 
 <main>
 
-  <section class="screen" id="top">
-    <h1 class="sentence">Pull the night<br>across this brain.</h1>
-    <div class="stage" id="hero-stage">
-      <canvas id="hero-canvas"></canvas>
-      <p class="state" id="hero-loading">drawing six real human doodles&hellip;</p>
-      <p class="state is-error" id="hero-error" hidden>The drawings did not load. <button type="button" id="hero-retry" data-touch>Try again</button></p>
+  <section class="opening">
+    <p class="kicker">A sleep laboratory you can touch</p>
+    <h1 class="big">A night of sleep decides<br>what a brain keeps.</h1>
+
+    <ol class="strip">
+      <li><span class="frame"><canvas data-loop="1"></canvas></span><span class="cap-line">Pull a night across a brain</span></li>
+      <li><span class="frame"><canvas data-loop="2"></canvas></span><span class="cap-line">Wreck a night, watch it break</span></li>
+      <li><span class="frame"><canvas data-loop="3"></canvas></span><span class="cap-line">Beat the coach to Thursday</span></li>
+    </ol>
+
+    <div class="go">
+      <a class="start" href="play.html">Start</a>
+      <span class="go-note">nothing to install, nothing to sign</span>
     </div>
-    <p class="aside" id="hero-aside">
-      Six drawings. Each one half rubbed out.
-      <span class="hint"><span class="on-touch">drag the handle across</span><span class="on-mouse">drag the handle, or tab to it and use the arrow keys</span></span>
-      <span class="chip"><strong id="hero-score">0</strong>% filled back in</span>
-    </p>
   </section>
 
-  <section class="room" id="room-brain">
-    <h2>What you just did</h2>
+  <section class="band" id="guess">
+    <h2>Six drawings. Half of each one rubbed out.</h2>
+    <p class="lede">Awake, the brain in here cannot finish a single one. Guess what one night gives back.</p>
+    <div class="guess">
+      <div class="guess-dial">
+        <canvas id="guess-canvas" aria-hidden="true"></canvas>
+      </div>
+      <div class="guess-controls">
+        <label class="slider" for="guess-input">
+          <span>your guess <strong id="guess-value">50%</strong> comes back</span>
+          <input type="range" id="guess-input" min="0" max="100" step="5" value="50" aria-label="How much comes back after one night">
+        </label>
+        <button type="button" class="pill" id="guess-go" data-touch>Run the night</button>
+        <p class="guess-answer" id="guess-answer" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
     <div class="facts">
       <div class="fact">
         <span class="num">1600</span>
         <span class="cap">units, all wired to each other</span>
       </div>
       <div class="fact">
-        <span class="num" style="color:var(--deep)">deep</span>
-        <span class="cap">replays scraps of what it saw</span>
+        <span class="num" style="color:var(--deep)">19&ndash;22%</span>
+        <span class="cap">of the night is deep sleep, here and in the textbooks</span>
       </div>
       <div class="fact">
-        <span class="num" style="color:var(--rem)">dream</span>
-        <span class="cap">runs on nothing, and eats its own mush</span>
+        <span class="num" style="color:var(--rem)">13M</span>
+        <span class="cap">real reviews behind the one honest number on this site</span>
       </div>
       <div class="fact">
         <span class="num">0</span>
@@ -78,53 +80,41 @@
     </div>
   </section>
 
-  <section class="room" id="room-night">
-    <h2>Wreck a night.</h2>
-    <div class="stage">
-      <canvas id="night-canvas"></canvas>
-    </div>
-    <div class="controls">
-      <button data-touch id="night-wreck">Late night, early start</button>
-      <button data-touch id="night-reset">Normal night</button>
-      <span class="hint"><span class="on-touch">drag the two tabs &middot; tap the chart to drop a coffee</span><span class="on-mouse">drag the two tabs &middot; click the chart to drop a coffee &middot; arrow keys nudge</span></span>
-    </div>
-    <div class="readout" id="night-readout">
-      <div data-value><span data-num>8h 0m</span><span class="cap">asleep</span></div>
-      <div data-value><span data-num style="color:var(--deep)">0m</span><span class="cap">deep</span></div>
-      <div data-value><span data-num style="color:var(--rem)">0m</span><span class="cap">dreaming</span></div>
-      <div data-value><span data-num>0m</span><span class="cap">to drop off</span></div>
-    </div>
+  <section class="band">
+    <ol class="doors">
+      <li>
+        <a href="product.html">
+          <picture>
+            <source media="(max-width: 700px)" srcset="shots/door-product-phone.webp" type="image/webp">
+            <img src="shots/door-product-laptop.webp" alt="Three study plans scored out of a hundred, drawn as bars" loading="lazy" width="920" height="251">
+          </picture>
+          <span class="door-line"><b>What you do</b> Three rooms, six hours, one exam</span>
+        </a>
+      </li>
+      <li>
+        <a href="about.html">
+          <picture>
+            <source media="(max-width: 700px)" srcset="shots/door-about-phone.webp" type="image/webp">
+            <img src="shots/door-about-laptop.webp" alt="Two drawings side by side: hours stacked at a desk, and a night sorting what it keeps" loading="lazy" width="920" height="372">
+          </picture>
+          <span class="door-line"><b>Why it exists</b> And the four things it cannot tell you</span>
+        </a>
+      </li>
+      <li>
+        <a href="made.html">
+          <picture>
+            <source media="(max-width: 700px)" srcset="shots/door-made-phone.webp" type="image/webp">
+            <img src="shots/door-made-laptop.webp" alt="A chart of the measured sleep effect, with its confidence interval and eight placebo runs" loading="lazy" width="920" height="376">
+          </picture>
+          <span class="door-line"><b>How it's made</b> The network, the night, and the half point</span>
+        </a>
+      </li>
+    </ol>
   </section>
-
-  <section class="room" id="room-exam">
-    <h2>Six hours. Exam Thursday.</h2>
-    <div class="stage">
-      <canvas id="exam-canvas"></canvas>
-    </div>
-    <div class="controls">
-      <button data-touch id="exam-coach">Show me the coach's plan</button>
-      <button data-touch id="exam-take">Use it</button>
-      <button data-touch id="exam-clear">Clear</button>
-      <span class="hint" id="exam-gap"></span>
-      <span class="hint"><span class="on-touch">tap the board to put an hour down</span><span class="on-mouse">click the board, or tab to it and walk it with the arrows</span></span>
-    </div>
-    <label class="slider">
-      <span>If a night of sleep is worth&hellip; <strong id="exam-bonus-value">35% stronger</strong></span>
-      <input type="range" id="exam-bonus" min="100" max="200" step="5" value="135">
-    </label>
-  </section>
-
-  <now-you-know>
-    <p>A network that could not finish a single one of its own drawings finishes nearly all of them after a night, with nothing added. The night only takes things away.</p>
-    <p>Deep sleep is spent in the first two hours and dreaming sleep waits until the last two. Go to bed late and you lose deep sleep; wake early and you lose dreams.</p>
-    <p>On 13 million real reviews, a gap with a night in it beat the same gap without one by about half a point. Half a point. The laboratory studies are bigger, and somebody has to be wrong.</p>
-  </now-you-know>
-
-  <p class="read-on"><a href="how.html">How it works, and what it cannot tell you</a></p>
 
 </main>
 
-<script type="module" src="js/app/main.js"></script>
+<script type="module" src="js/app/home.js"></script>
 <script src="https://amogh-code.github.io/signature.js" defer></script>
 </body>
 </html>

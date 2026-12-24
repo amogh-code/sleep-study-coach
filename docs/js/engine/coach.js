@@ -190,16 +190,29 @@ export function baselines(brief) {
     const beds = Array.from({ length: n }, () => brief.usualBedtime);
     const count = Math.max(1, Math.round(brief.budget / brief.blockLength));
     const out = {};
-    // Everything the night before, running late into the small hours.
+    // Everything the night before, running late into the small hours, and then
+    // only the hours that are left before the alarm. The night that matters is
+    // the last one that ENDS before the exam, which is not always the last one
+    // in the list: a bedtime after the exam would cost nothing at all.
+    const firstNight = Math.floor(brief.start / DAY);
+    let lastPre = -1;
+    for (let i = 0; i < n; i++) {
+        if ((firstNight + i + 1) * DAY + brief.usualWake <= brief.exam)
+            lastPre = i;
+    }
+    const lateBeds = beds.slice();
+    let end = brief.exam - 0.5;
+    if (lastPre >= 0) {
+        const late = Math.min(brief.usualBedtime + 4, brief.usualWake + 23);
+        lateBeds[lastPre] = late;
+        end = (firstNight + lastPre) * DAY + late;
+    }
     const crammed = [];
-    let t = brief.exam - 0.5;
+    let t = end;
     for (let i = 0; i < count; i++) {
         t -= brief.blockLength;
         crammed.push({ at: t, length: brief.blockLength });
     }
-    const lateBeds = beds.slice();
-    if (lateBeds.length)
-        lateBeds[lateBeds.length - 1] = Math.min(brief.usualBedtime + 4, 3 + 24);
     out["All-nighter"] = evaluate(brief, crammed.sort((a, b) => a.at - b.at), lateBeds);
     // The same hours, spread evenly across the days, keeping a normal bedtime.
     const spread = [];
